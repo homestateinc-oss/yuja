@@ -1,0 +1,113 @@
+{
+ "2370 Massachusetts Avenue NW, Washington, DC": {
+  "lat": 38.9132649,
+  "lng": -77.0527412,
+  "display": "South Korean Cultural Center, 2370, Massachusetts Avenue Northwest, Kalorama Heights, Ward 2, Washington, District of Columbia, 20008, United States",
+  "osmUrl": "https://www.openstreetmap.org/way/66790349"
+ },
+ "1800 K Street NW, Washington, DC": {
+  "lat": 38.902443,
+  "lng": -77.041844,
+  "display": "1800, K Street Northwest, Golden Triangle, Ward 2, Washington, District of Columbia, 20006, United States",
+  "osmUrl": "https://www.openstreetmap.org/way/583698432"
+ },
+ "7700 Little River Turnpike, Annandale, VA": {
+  "lat": 38.8335824,
+  "lng": -77.2111802,
+  "display": "7700, Little River Turnpike, Koreatown, Annandale, Fairfax County, Virginia, 22003, United States",
+  "osmUrl": "https://www.openstreetmap.org/way/223363105"
+ },
+ "1952 Gallows Road, Vienna, VA": null,
+ "122 East 32nd Street, New York, NY": {
+  "lat": 40.7451459,
+  "lng": -73.9813353,
+  "display": "Korean Cultural Center NY, 122, East 32nd Street, Rose Hill, Manhattan Community Board 5, Manhattan, New York County, New York, 10016, United States",
+  "osmUrl": "https://www.openstreetmap.org/way/615618932"
+ },
+ "350 Madison Avenue, New York, NY": {
+  "lat": 40.7546819,
+  "lng": -73.9783991,
+  "display": "350, Madison Avenue, Midtown, Manhattan Community Board 5, Manhattan, New York County, New York, 10017, United States",
+  "osmUrl": "https://www.openstreetmap.org/way/266010429"
+ },
+ "203-05 32nd Avenue, Bayside, NY": {
+  "lat": 40.7728155,
+  "lng": -73.7788417,
+  "display": "32nd Avenue, Bayside, Queens, Queens County, New York, 11360, United States",
+  "osmUrl": "https://www.openstreetmap.org/way/219971375"
+ },
+ "149 West 24th Street, New York, NY": {
+  "lat": 40.7446529,
+  "lng": -73.9942951,
+  "display": "149, West 24th Street, Chelsea District, Manhattan Community Board 4, Manhattan, New York County, New York, 10011, United States",
+  "osmUrl": "https://www.openstreetmap.org/way/362830153"
+ },
+ "Columbia University, 116th Street, New York": {
+  "lat": 40.8080596,
+  "lng": -73.9639029,
+  "display": "116th Street–Columbia University, West 116th Street, Morningside Heights, Manhattan Community Board 9, Manhattan, New York County, New York, 10115, United States",
+  "osmUrl": "https://www.openstreetmap.org/node/4460385054"
+ },
+ "Washington Square Park, New York": {
+  "lat": 40.7308955,
+  "lng": -73.9976,
+  "display": "Washington Square Park, Manhattan Community Board 2, Manhattan, New York County, New York, United States",
+  "osmUrl": "https://www.openstreetmap.org/way/22899302"
+ },
+ "Queens College, Kissena Boulevard, Flushing": null,
+ "Rutgers University College Avenue Campus, New Brunswick": null,
+ "George Mason University, Fairfax, VA": {
+  "lat": 38.8313333,
+  "lng": -77.3079884,
+  "display": "George Mason University, 4400, University Drive, George Mason, Fairfax County, Virginia, 22030, United States",
+  "osmUrl": "https://www.openstreetmap.org/way/337509448"
+ },
+ "University of Maryland, College Park": {
+  "lat": 38.9904124,
+  "lng": -76.9438586,
+  "display": "University of Maryland, College Park, Clemson Road, Calvert Hills, College Park, Prince George's County, Maryland, 20742, United States",
+  "osmUrl": "https://www.openstreetmap.org/relation/14718558"
+ },
+ "George Washington University, Washington, DC": {
+  "lat": 38.899865,
+  "lng": -77.0474485,
+  "display": "George Washington University, Ward 2, Washington, District of Columbia, United States",
+  "osmUrl": "https://www.openstreetmap.org/relation/4639481"
+ },
+ "Georgetown University, Washington, DC": {
+  "lat": 38.9089393,
+  "lng": -77.0745796,
+  "display": "Georgetown University, 3700, O Street Northwest, Georgetown, Ward 2, Washington, District of Columbia, 20057, United States",
+  "osmUrl": "https://www.openstreetmap.org/way/66678720"
+ },
+ "Herald Square, New York": {
+  "lat": 40.7502626,
+  "lng": -73.9877784,
+  "display": "Herald Square, Manhattan Community Board 5, Manhattan, New York County, New York, United States",
+  "osmUrl": "https://www.openstreetmap.org/way/664985020"
+ },
+ "Overpeck County Park, Leonia, NJ": {
+  "lat": 40.8667664,
+  "lng": -73.9940276,
+  "display": "Original Overpeck County Park, Leonia, Bergen County, New Jersey, 07605, United States",
+  "osmUrl": "https://www.openstreetmap.org/node/357732981"
+ },
+ "1952 Gallows Road, Tysons, VA": {
+  "lat": 38.9113697,
+  "lng": -77.2264916,
+  "display": "1952, Gallows Road, Madrillon Farms, Tysons, Fairfax County, Virginia, 22182, United States",
+  "osmUrl": "https://www.openstreetmap.org/way/454834235"
+ },
+ "65-30 Kissena Boulevard, Queens, NY": {
+  "lat": 40.7354112,
+  "lng": -73.8201939,
+  "display": "65 30, Kissena Boulevard, Pomonok, Queens, Queens County, New York, 11367, United States",
+  "osmUrl": "https://www.openstreetmap.org/node/12545936840"
+ },
+ "Rutgers University, New Brunswick": {
+  "lat": 40.5204169,
+  "lng": -74.4645303,
+  "display": "Rutgers University, Union Street, New Brunswick, Middlesex County, New Jersey, 08901, United States",
+  "osmUrl": "https://www.openstreetmap.org/relation/10996237"
+ }
+}

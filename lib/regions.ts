@@ -49,7 +49,7 @@ export const REGIONS: Region[] = [
 type AreaDef = Omit<Area, "census">;
 export const AREAS: AreaDef[] = [
   // ---- DC Metro ----
-  { id: "annandale", name: "Annandale, VA", region: "dc", state: "VA", center: [-77.196, 38.831], bbox: [-77.235, 38.812, -77.165, 38.85], zips: ["22003"] },
+  { id: "annandale", name: "Annandale, VA", region: "dc", state: "VA", center: [-77.196, 38.831], bbox: [-77.25, 38.8, -77.15, 38.865], zips: ["22003", "22151"] },
   { id: "centreville", name: "Centreville, VA", region: "dc", state: "VA", center: [-77.43, 38.842], bbox: [-77.47, 38.82, -77.4, 38.865], zips: ["20120", "20121"] },
   { id: "fairfax", name: "Fairfax / Merrifield / Vienna, VA", region: "dc", state: "VA", center: [-77.26, 38.87], bbox: [-77.33, 38.84, -77.21, 38.91], zips: ["22030", "22031", "22180", "22182"] },
   { id: "washington_dc", name: "Washington, D.C. (core)", region: "dc", state: "DC", center: [-77.036, 38.905], bbox: [-77.08, 38.885, -77.0, 38.93], zips: ["20001", "20005", "20008", "20009", "20036"] },

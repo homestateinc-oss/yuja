@@ -33,7 +33,11 @@ export interface RelevanceResult {
   reason: string;
 }
 
-export function koreanRelevance(name: string, tags: Record<string, string | undefined>): RelevanceResult | null {
+export function koreanRelevance(
+  name: string,
+  tags: Record<string, string | undefined>,
+  ctx: { koreatown?: string; category?: string } = {},
+): RelevanceResult | null {
   const cuisine = (tags.cuisine || "").toLowerCase();
   const nameKo = tags["name:ko"];
   if (HANGUL.test(name) || nameKo) return { score: 0.95, reason: `Hangul name published${nameKo ? ` (${nameKo})` : ""}` };
@@ -44,7 +48,37 @@ export function koreanRelevance(name: string, tags: Record<string, string | unde
   if (brand) return { score: 0.85, reason: `Korean brand: ${brand.label}` };
   const w = name.match(KOREAN_WORDS);
   if (w) return { score: /korea|korean|hanin/i.test(w[0]) ? 0.85 : 0.75, reason: `Name contains "${w[0]}"` };
+  // Weaker signal: inside a neighborhood OSM itself maps as "Koreatown". Only social venue
+  // types count, and branded (chain) places are skipped, since those are rarely Korean-run.
+  if (
+    ctx.koreatown &&
+    ctx.category &&
+    KOREATOWN_CATEGORIES.has(ctx.category) &&
+    !tags.brand &&
+    !cuisine && // a non-Korean cuisine tag (pizza, thai, mexican…) rules it out
+    !NON_KOREAN_HINTS.test(name)
+  ) {
+    return { score: 0.7, reason: `In OSM-mapped neighborhood "${ctx.koreatown}" (no Korean name/tag; lower confidence)` };
+  }
   return null;
+}
+
+const KOREATOWN_CATEGORIES = new Set([
+  "restaurant", "cafe_bakery", "karaoke", "bar_lounge", "market", "shopping", "fitness", "dance", "language_school",
+]);
+
+// Names that signal a clearly non-Korean business, used only for the weak Koreatown rule.
+const NON_KOREAN_HINTS =
+  /\b(pizza|pizzeria|kabob|kebab|taco|taqueria|casa|pollo|habanero|habenero|venezolano|pho|c[àa] ph[êe]|thai|sushi|peking|china|chinese|mexican|salvadoran|tikal|halal|safeway|giant|pizza hut|mcdonald|starbucks|7-eleven|cvs)\b/i;
+
+/** Neighborhood name if an OSM address places the venue in a mapped Koreatown. */
+export function koreatownOf(addr: Record<string, string | undefined> | undefined): string | undefined {
+  if (!addr) return undefined;
+  for (const k of ["neighbourhood", "quarter", "suburb"]) {
+    const v = addr[k];
+    if (v && /korea\s?town/i.test(v)) return v;
+  }
+  return undefined;
 }
 
 /** Map OSM tags to our category. */
@@ -57,7 +91,7 @@ export function categoryFromOsm(cls: string, type: string, name: string): VenueC
   }
   if (type === "cafe" || type === "bakery" || type === "pastry" || type === "confectionery" || type === "ice_cream") return "cafe_bakery";
   if (type === "supermarket" || type === "convenience" || type === "greengrocer" || type === "deli") return "market";
-  if (type === "mall" || type === "department_store" || type === "cosmetics" || type === "beauty") return "shopping";
+  if (type === "mall" || type === "department_store" || type === "cosmetics" || type === "beauty" || type === "hairdresser") return "shopping";
   if (type === "bar" || type === "pub" || type === "nightclub" || type === "biergarten") return "bar_lounge";
   if (type === "place_of_worship" || /church|presbyterian|methodist|baptist|교회/.test(n)) return "church";
   if (type === "community_centre" || type === "arts_centre" || /cultural cent|culture cent/.test(n)) return "cultural_center";

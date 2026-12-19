@@ -1,5 +1,5 @@
 import { AREAS, REGIONS, areaFor, regionFor } from "../regions";
-import { categoryFromOsm, isNonVenue, koreanRelevance } from "../relevance";
+import { categoryFromOsm, isNonVenue, koreanRelevance, koreatownOf } from "../relevance";
 import type { Venue } from "../types";
 import { nowIso, sleep } from "../util";
 
@@ -25,6 +25,9 @@ const CATEGORY_QUERIES = [
   "community centre",
   "fitness centre",
   "dance",
+  "beauty",
+  "cosmetics",
+  "pub",
 ];
 const BRAND_QUERIES = ["H Mart", "Lotte Plaza Market", "Paris Baguette", "Tous les Jours", "Bonchon", "Korean"];
 
@@ -72,7 +75,10 @@ async function search(q: string, bbox: number[], exclude: number[]): Promise<Nom
 function toVenue(r: NomResult, retrievedAt: string): Venue | null {
   if (!r.name || isNonVenue(r.name, r.category)) return null;
   const tags = { ...(r.extratags || {}), "name:ko": r.namedetails?.["name:ko"], brand: r.extratags?.brand };
-  const rel = koreanRelevance(r.name, tags);
+  const rel = koreanRelevance(r.name, tags, {
+    koreatown: koreatownOf(r.address as Record<string, string | undefined>),
+    category: categoryFromOsm(r.category, r.type, r.name),
+  });
   if (!rel || rel.score < 0.7) return null;
   const lat = parseFloat(r.lat);
   const lng = parseFloat(r.lon);

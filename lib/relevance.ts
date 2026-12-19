@@ -69,7 +69,7 @@ const KOREATOWN_CATEGORIES = new Set([
 
 // Names that signal a clearly non-Korean business, used only for the weak Koreatown rule.
 const NON_KOREAN_HINTS =
-  /\b(pizza|pizzeria|kabob|kebab|taco|taqueria|casa|pollo|habanero|habenero|venezolano|pho|c[àa] ph[êe]|thai|sushi|peking|china|chinese|mexican|salvadoran|tikal|halal|safeway|giant|pizza hut|mcdonald|starbucks|7-eleven|cvs)\b/i;
+  /\b(pizza|pizzeria|kabob|kebab|taco|taqueria|casa|pollo|habanero|habenero|venezolano|pho|c[àa] ph[êe]|thai|sushi|peking|china|chinese|mexican|salvadoran|tikal|halal|curry|chapina|guatemal|irish|shoprite|stop & shop|gregory.s|ainsworth|rattle n hum|safeway|giant|pizza hut|mcdonald|starbucks|7-eleven|cvs)\b/i;
 
 /** Neighborhood name if an OSM address places the venue in a mapped Koreatown. */
 export function koreatownOf(addr: Record<string, string | undefined> | undefined): string | undefined {
@@ -106,7 +106,7 @@ export function categoryFromOsm(cls: string, type: string, name: string): VenueC
 // Things that match a Korean keyword but are not public gathering places
 // (roads, boundaries, war memorials). Applied to every ingested venue.
 const NON_VENUE_CLASSES = new Set(["highway", "railway", "boundary", "place", "landuse", "waterway", "natural"]);
-const NON_VENUE_NAMES = /\b(korean war|war veterans|parkway|expressway|highway|interchange)\b/i;
+const NON_VENUE_NAMES = /\b(korean war|war veterans|parkway|expressway|highway|interchange|office|4rabet)\b/i;
 export function isNonVenue(name: string, osmClass?: string) {
   return (osmClass != null && NON_VENUE_CLASSES.has(osmClass)) || NON_VENUE_NAMES.test(name.trim());
 }

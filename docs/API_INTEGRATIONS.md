@@ -27,7 +27,22 @@ All keys are **server-side environment variables**. They are read only in API ro
 2. Create an API key and restrict it to Places API (New) and your server's IP.
 3. Set `GOOGLE_PLACES_API_KEY`.
 
-The ingester runs a Text Search near each venue (200 m bias). It accepts a match only when the name is similar and the place is within 80 m. Field mask: `id, displayName, location, rating, userRatingCount, nationalPhoneNumber, websiteUri, googleMapsUri, regularOpeningHours`. **Note:** the official API does not return "Popular times" or live busyness, and this app does not scrape them.
+**Discovery (finds new businesses).** `lib/ingest/google-discovery.ts` runs Text Search for
+11 Korean queries ("Korean restaurant", "Korean BBQ", "Korean karaoke noraebang", "Korean church", …)
+restricted to each area's bounding box, 20 results per page, up to 2 pages. A result is kept only
+if Google types it `korean_restaurant` or its name carries a Korean signal (Hangul, brand, keyword);
+permanently closed places are dropped. New places merge with OSM records (same name within 60 m).
+At most 27 areas × 11 queries × 2 pages ≈ 600 calls per full run.
+
+- Locally: `GOOGLE_PLACES_API_KEY=… npx tsx scripts/fetch-google.ts` writes `data/google-venues.json`
+  (gitignored), which `npm run build` / `npm run ingest -- --google-file=data/google-venues.json` merge.
+- On Vercel: set `GOOGLE_PLACES_API_KEY` and `GOOGLE_DISCOVERY_AT_BUILD=1`; every deploy then
+  re-runs discovery (and costs those calls again).
+
+**Terms.** Google Maps Platform terms forbid redistributing Places content or caching it long term
+(place IDs excepted). Never commit Google results (this repo is public); refresh them regularly.
+
+**Ratings (enrichment).** The ingester also runs a Text Search near each non-Google venue (200 m bias). It accepts a match only when the name is similar and the place is within 80 m. Field mask: `id, displayName, location, rating, userRatingCount, nationalPhoneNumber, websiteUri, googleMapsUri, regularOpeningHours`. **Note:** the official API does not return "Popular times" or live busyness, and this app does not scrape them.
 
 ## Yelp Fusion
 

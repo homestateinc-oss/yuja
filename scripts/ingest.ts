@@ -6,4 +6,5 @@ runIngest({
   only: arg("only")?.split(",").map((s) => alias[s] || s),
   force: process.argv.includes("--force"),
   osmFromFile: arg("osm-file"),
+  googleFromFile: arg("google-file"),
 }).then(() => process.exit(0)).catch((e) => { console.error(e); process.exit(1); });

@@ -26,7 +26,7 @@ const KOREAN_BRANDS: { re: RegExp; label: string }[] = [
 ];
 
 const KOREAN_WORDS =
-  /\b(korean|korea|seoul|busan|jeju|hanguk|hanin|kimbap|gimbap|bibimbap|bulgogi|galbi|kalbi|samgyeopsal|tteok|dduk|tteokbokki|jjigae|sundubu|soondubu|naengmyeon|pocha|pojangmacha|soju|makgeolli|noraebang|hanok|hansik|banchan|kimchi|bingsu|hotteok|jajang|jjajang|dakgalbi|gamjatang|seolleongtang|mandu|k-?bbq|k-?pop|k-?town)\b/i;
+  /\b(korean|korea|seoul|busan|jeju|gangnam|hongdae|itaewon|myeongdong|insadong|daegu|incheon|gwangju|daejeon|jeonju|hanguk|hanin|kimbap|gimbap|bibimbap|bulgogi|galbi|kalbi|samgyeopsal|tteok|dduk|tteokbokki|jjigae|sundubu|soondubu|naengmyeon|pocha|pojangmacha|soju|makgeolli|noraebang|hanok|hansik|banchan|kimchi|bingsu|hotteok|jajang|jjajang|dakgalbi|gamjatang|seolleongtang|mandu|k-?bbq|k-?pop|k-?town|k-?beauty|hanbok|jjimjilbang|ramyeon|japchae|chimaek|chimac)\b/i;
 
 export interface RelevanceResult {
   score: number; // 0–1

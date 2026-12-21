@@ -13,6 +13,7 @@ import { ingestCensus } from "./census";
 import { dedupeEvents, ingestEventbrite, ingestIcs, ingestTicketmaster } from "./events";
 import { geocode, ingestNominatim } from "./nominatim";
 import { enrichFoursquare, enrichGooglePlaces, enrichYelp } from "./popularity";
+import { discoverGooglePlaces } from "./google-discovery";
 
 // Ingestion orchestrator. Called by `npm run ingest`, by the admin "Refresh"
 // button and by the background scheduler. Each source runs independently; a
@@ -61,6 +62,7 @@ export interface RunOptions {
   only?: string[]; // source ids
   force?: boolean; // ignore refresh intervals
   osmFromFile?: string; // load a pre-fetched OSM dump instead of querying
+  googleFromFile?: string; // load a pre-fetched Google discovery file (gitignored) instead of querying
   log?: Log;
 }
 
@@ -109,7 +111,28 @@ export async function runIngest(opts: RunOptions = {}) {
       await store().saveVenues(db.venues);
       return rows.length;
     };
-    if (due("google_places")) await runSource(db, "google_places", log, async () => applyEnrichment(await enrichGooglePlaces(active(), process.env.GOOGLE_PLACES_API_KEY!)));
+    if (opts.googleFromFile && existsSync(opts.googleFromFile)) {
+      const g = db.sources.find((x) => x.id === "google_places");
+      if (g) g.configured = true; // a saved discovery file needs no key
+    }
+    if (due("google_places")) await runSource(db, "google_places", log, async () => {
+      // 1) discovery: find Korean businesses OSM doesn't have
+      let found: Venue[];
+      if (opts.googleFromFile && existsSync(opts.googleFromFile)) {
+        found = JSON.parse(readFileSync(opts.googleFromFile, "utf8")).venues as Venue[];
+        log(`  loaded ${found.length} Google venues from ${opts.googleFromFile}`);
+      } else {
+        found = (await discoverGooglePlaces({ apiKey: process.env.GOOGLE_PLACES_API_KEY!, log })).venues;
+      }
+      const r = upsertVenues(db.venues, found.filter((v) => !isNonVenue(v.name)));
+      db.venues = r.venues;
+      log(`  Google discovery: +${r.added} new, ${r.updated} updated, ${r.merged} merged with existing`);
+      await store().saveVenues(db.venues);
+      // 2) ratings for venues that came from elsewhere (skipped when loading from a file)
+      if (opts.googleFromFile || process.env.GOOGLE_ENRICH === "0") return found.length;
+      const others = active().filter((v) => !v.id.startsWith("gpl-") && !v.popularity);
+      return found.length + (await applyEnrichment(await enrichGooglePlaces(others, process.env.GOOGLE_PLACES_API_KEY!)));
+    });
     if (due("yelp")) await runSource(db, "yelp", log, async () => applyEnrichment(await enrichYelp(active(), process.env.YELP_API_KEY!)));
     if (due("foursquare")) await runSource(db, "foursquare", log, async () => applyEnrichment(await enrichFoursquare(active(), process.env.FOURSQUARE_API_KEY!)));
 

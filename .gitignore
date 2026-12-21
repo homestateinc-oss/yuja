@@ -6,3 +6,5 @@ data/db.json
 data/db.json.tmp
 *.tsbuildinfo
 next-env.d.ts
+# Google Places content may not be redistributed (Maps Platform terms): never commit it
+data/google-venues*.json

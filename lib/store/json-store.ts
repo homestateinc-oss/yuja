@@ -22,7 +22,8 @@ function read(): Database {
 }
 
 /** Serverless hosts (Vercel, Netlify…) ship a read-only filesystem. */
-export const jsonReadOnly = () => Boolean(process.env.VERCEL || process.env.JSON_STORE_READONLY);
+export const jsonReadOnly = () =>
+  !process.env.JSON_STORE_WRITABLE && Boolean(process.env.VERCEL || process.env.JSON_STORE_READONLY);
 
 function write(db: Database) {
   if (jsonReadOnly()) {

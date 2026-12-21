@@ -11,6 +11,8 @@ const OSM_FILES = [
   "data/osm-venues-pass3.json",
 ].filter((f) => existsSync(f));
 
+process.env.JSON_STORE_WRITABLE = "1"; // the build step is the one place a serverless host can write
+
 async function main() {
   if (existsSync("data/db.json") && !process.argv.includes("--force")) {
     console.log("[build-data] data/db.json exists, keeping it (pass --force to rebuild)");

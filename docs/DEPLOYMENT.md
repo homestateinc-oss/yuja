@@ -1,5 +1,17 @@
 # Deployment
 
+## Quickest: Vercel, read-only snapshot (free Hobby plan)
+
+1. Sign in at vercel.com with GitHub → **Add New → Project** → import this repo. No settings are needed.
+2. Deploy. `npm run build` first runs `scripts/build-data.ts`, which rebuilds `data/db.json`
+   offline from the committed OSM snapshots (`data/osm-venues-*.json`) and curated list,
+   and the file is bundled with every server route.
+
+Without `DATABASE_URL` the site is a **read-only snapshot**: browsing, map, rankings and
+recommendations all work; admin edits are refused and the hourly cron replies `skipped`.
+Admin is disabled (503) until you set `ADMIN_TOKEN`. To make it writable and self-refreshing,
+add Postgres as in Option A below.
+
 ## Option A: Vercel + Supabase (managed)
 
 1. **Database.** Create a Supabase project, which has PostGIS available. Copy the connection string (Settings → Database → URI, use the pooler for serverless) into `DATABASE_URL`, and set `PGSSL=1`.

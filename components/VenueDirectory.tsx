@@ -29,15 +29,16 @@ export function VenueDirectory({ rows, regions = [] }: { rows: DirRow[]; regions
   const [region, setRegion] = useState("all");
   const [cat, setCat] = useState("all");
 
-  const filtered = useMemo(() => {
+  // region + search first, so the category buttons can show counts for what's in view
+  const base = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return rows.filter(
       (r) =>
         (region === "all" || r.region === region) &&
-        (cat === "all" || r.category === cat) &&
         (!needle || `${r.name} ${r.nameLocal || ""} ${r.address || ""} ${r.areaName} ${VENUE_CATEGORIES[r.category]?.label || ""} ${r.category}`.toLowerCase().includes(needle)),
     );
-  }, [rows, q, region, cat]);
+  }, [rows, q, region]);
+  const filtered = useMemo(() => (cat === "all" ? base : base.filter((r) => r.category === cat)), [base, cat]);
 
   const groups = useMemo(() => {
     const m = new Map<string, DirRow[]>();
@@ -47,9 +48,9 @@ export function VenueDirectory({ rows, regions = [] }: { rows: DirRow[]; regions
 
   const cats = useMemo(() => {
     const c = new Map<string, number>();
-    for (const r of rows) c.set(r.category, (c.get(r.category) || 0) + 1);
+    for (const r of base) c.set(r.category, (c.get(r.category) || 0) + 1);
     return [...c.entries()].sort((a, b) => b[1] - a[1]);
-  }, [rows]);
+  }, [base]);
 
   const searching = q.trim().length > 0 || region !== "all" || cat !== "all";
 
@@ -59,7 +60,20 @@ export function VenueDirectory({ rows, regions = [] }: { rows: DirRow[]; regions
         <h2 className="text-lg font-semibold">Korean businesses &amp; venues</h2>
         <span className="text-xs text-slate-400 font-mono">{filtered.length} of {rows.length}</span>
       </div>
-      <div className={`grid gap-2 mb-3 ${regions.length ? "sm:grid-cols-[1fr_auto_auto]" : "sm:grid-cols-[1fr_auto]"}`}>
+      <div role="tablist" aria-label="Filter by category" className="flex gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible pb-2 mb-2 -mx-1 px-1">
+        <button role="tab" aria-selected={cat === "all"} onClick={() => setCat("all")} className={`chip !text-[12px] !py-1 !px-2.5 ${cat === "all" ? "chip-on" : ""}`}>
+          All <span className="font-mono opacity-70">{base.length}</span>
+        </button>
+        {cats.map(([c, n]) => {
+          const meta = VENUE_CATEGORIES[c as VenueCategory];
+          return (
+            <button key={c} role="tab" aria-selected={cat === c} onClick={() => setCat(cat === c ? "all" : c)} className={`chip !text-[12px] !py-1 !px-2.5 ${cat === c ? "chip-on" : ""}`}>
+              <span aria-hidden>{meta?.icon}</span> {meta?.label || c} <span className="font-mono opacity-70">{n}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className={`grid gap-2 mb-3 ${regions.length ? "sm:grid-cols-[1fr_auto]" : ""}`}>
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -73,12 +87,6 @@ export function VenueDirectory({ rows, regions = [] }: { rows: DirRow[]; regions
             {regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select>
         )}
-        <select value={cat} onChange={(e) => setCat(e.target.value)} className="input" aria-label="Category">
-          <option value="all">All categories</option>
-          {cats.map(([c, n]) => (
-            <option key={c} value={c}>{VENUE_CATEGORIES[c as VenueCategory]?.label || c} ({n})</option>
-          ))}
-        </select>
       </div>
 
       {groups.length === 0 && <p className="text-sm text-slate-400">No venues match.</p>}

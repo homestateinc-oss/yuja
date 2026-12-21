@@ -15,9 +15,9 @@ const STYLE = process.env.NEXT_PUBLIC_MAP_STYLE_URL || "https://basemaps.cartocd
 const BLANK: maplibregl.StyleSpecification = { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#070b17" } }] };
 
 const THRESHOLDS = [
+  { id: "all", label: "All venues", min: 0 },
+  { id: "moderate", label: "Moderate and up (40+)", min: 40 },
   { id: "high", label: "High priority (60+)", min: 60 },
-  { id: "moderate", label: "Include moderate (40+)", min: 40 },
-  { id: "all", label: "All", min: 0 },
 ];
 
 async function resolveStyle(): Promise<string | maplibregl.StyleSpecification> {
@@ -42,7 +42,7 @@ export function MapView({
   const [basemap, setBasemap] = useState<"ok" | "offline" | "loading">("loading");
   const [selected, setSelected] = useState<string | null>(null);
   const [cats, setCats] = useState<Set<VenueCategory>>(new Set());
-  const [threshold, setThreshold] = useState(showModerateDefault ? "moderate" : "high");
+  const [threshold, setThreshold] = useState("all"); // show every venue first; narrowing is opt-in
   const [q, setQ] = useState("");
   const [day, setDay] = useState<number | "">("");
   const [slot, setSlot] = useState<number | "">("");

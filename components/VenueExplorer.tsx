@@ -16,7 +16,7 @@ const SORTS = [
   ["relevance", "Highest community relevance"], ["best_time", "Best predicted visiting time"], ["distance", "Distance"],
 ] as const;
 
-export function VenueExplorer({ regions, areas, initial }: { regions: Region[]; areas: AreaDef[]; initial?: Record<string, string> }) {
+export function VenueExplorer({ regions, areas, initial, categoryCounts }: { regions: Region[]; areas: AreaDef[]; initial?: Record<string, string>; categoryCounts?: Record<string, number> }) {
   const [f, setF] = useState<Record<string, string>>({ sort: "activity", ...initial });
   const [rows, setRows] = useState<Row[]>([]);
   const [total, setTotal] = useState(0);
@@ -46,6 +46,20 @@ export function VenueExplorer({ regions, areas, initial }: { regions: Region[]; 
   return (
     <div className="grid xl:grid-cols-[1fr_400px] gap-4">
       <div className="panel overflow-hidden">
+        <div role="tablist" aria-label="Filter by category" className="px-3 pt-3 flex gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible pb-1">
+          <button role="tab" aria-selected={!f.category} onClick={() => set("category", "")} className={`chip !text-[12px] !py-1 !px-2.5 ${!f.category ? "chip-on" : ""}`}>
+            All {categoryCounts && <span className="font-mono opacity-70">{Object.values(categoryCounts).reduce((a, b) => a + b, 0)}</span>}
+          </button>
+          {(Object.keys(VENUE_CATEGORIES) as VenueCategory[])
+            .filter((c) => !categoryCounts || categoryCounts[c])
+            .sort((a, b) => (categoryCounts?.[b] || 0) - (categoryCounts?.[a] || 0))
+            .map((c) => (
+              <button key={c} role="tab" aria-selected={f.category === c} onClick={() => set("category", f.category === c ? "" : c)} className={`chip !text-[12px] !py-1 !px-2.5 ${f.category === c ? "chip-on" : ""}`}>
+                <span aria-hidden>{VENUE_CATEGORIES[c].icon}</span> {VENUE_CATEGORIES[c].label}
+                {categoryCounts && <span className="font-mono opacity-70">{categoryCounts[c]}</span>}
+              </button>
+            ))}
+        </div>
         <div className="p-3 border-b border-line flex flex-wrap gap-2 items-center">
           <input className="input w-52" placeholder="Search name, address, cuisine…" value={f.q || ""} onChange={(e) => set("q", e.target.value)} />
           <select className="select" value={f.region || ""} onChange={(e) => setF((x) => ({ ...x, region: e.target.value, area: "" }))}>
@@ -55,9 +69,6 @@ export function VenueExplorer({ regions, areas, initial }: { regions: Region[]; 
             <option value="">All cities / neighborhoods</option>{areaOpts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
           <input className="input w-24" placeholder="ZIP" value={f.zip || ""} onChange={(e) => set("zip", e.target.value.replace(/\D/g, "").slice(0, 5))} />
-          <select className="select" value={f.category || ""} onChange={(e) => set("category", e.target.value)}>
-            <option value="">All categories</option>{(Object.keys(VENUE_CATEGORIES) as VenueCategory[]).map((c) => <option key={c} value={c}>{VENUE_CATEGORIES[c].label}</option>)}
-          </select>
           <select className="select" value={f.minScore || ""} onChange={(e) => set("minScore", e.target.value)}>
             <option value="">Any activity score</option><option value="90">Exceptional (90+)</option><option value="75">Very active (75+)</option><option value="60">Active (60+)</option><option value="40">Moderate (40+)</option>
           </select>

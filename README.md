@@ -8,7 +8,7 @@ A map and directory of Korean-American cultural, social, professional and commun
 
 | Area | What it does |
 |---|---|
-| **Live Map** (`/map`) | MapLibre map with clustered, clickable markers colored by Social Activity Score. You can filter by category, region, score threshold (high priority by default, with moderate optional) and search. You can also color markers by estimated activity for a chosen day and time. Clicking a marker opens a panel with address, website, phone, hours, events, popularity, score breakdown, weekly heatmap, sources and timestamps. |
+| **Map** (bottom of each region page) | MapLibre map with clustered, clickable markers colored by Social Activity Score, shown below the venue list on the DC, New Jersey and New York pages. The old standalone `/map` page redirects to `/businesses`. |
 | **Region dashboards** (`/region/dc`, `/nj`, `/ny`) | Each has a map, area ranking, weekly heatmap, recommendations and top venues. |
 | **Korean Businesses** (`/businesses`) | Searchable, sortable directory. You can filter by state, city/neighborhood, ZIP, category, score, cultural relevance, day, time and distance from you. |
 | **Organizations** (`/organizations`) | Nonprofit, cultural, professional, civic and volunteer organizations, each with its mission, website, audience (as the organization states it), membership and volunteer info, and upcoming events. |

@@ -5,7 +5,6 @@ import { useState } from "react";
 
 const NAV = [
   { href: "/", label: "Overview", icon: "◎" },
-  { href: "/map", label: "Live Map", icon: "⌖" },
   { href: "/region/dc", label: "Washington DC", icon: "DC" },
   { href: "/region/nj", label: "New Jersey", icon: "NJ" },
   { href: "/region/ny", label: "New York", icon: "NY" },

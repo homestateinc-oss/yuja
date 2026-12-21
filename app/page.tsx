@@ -134,7 +134,7 @@ export default async function Overview() {
           <ul className="space-y-1.5 text-[13px]">
             {recent.map((v) => <li key={v.id} className="flex justify-between gap-2"><span className="truncate">{v.name}</span><span className="text-[11px] text-[var(--text-3)] shrink-0">{v.provenance[v.provenance.length - 1].source.split(" (")[0]} · {new Date(v.lastUpdated).toLocaleDateString()}</span></li>)}
           </ul>
-          <Link href="/map" className="btn btn-primary mt-4 w-full justify-center">Open the live map →</Link>
+          <Link href="/businesses" className="btn btn-primary mt-4 w-full justify-center">Browse all businesses →</Link>
         </Card>
       </div>
     </div>

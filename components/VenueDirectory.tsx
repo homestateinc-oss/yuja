@@ -1,0 +1,126 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { VENUE_CATEGORIES } from "@/lib/categories";
+import type { VenueCategory } from "@/lib/types";
+
+// Plain, always-visible list of every venue/business, grouped by area.
+// Lives on the home page so the actual places are the first thing people see.
+
+export interface DirRow {
+  id: string;
+  name: string;
+  nameLocal?: string;
+  category: VenueCategory;
+  region: string;
+  areaId?: string;
+  areaName: string;
+  address?: string;
+  lat: number;
+  lng: number;
+  rating?: number;
+  reviews?: number;
+  score: number;
+  unverified: boolean;
+}
+
+export function VenueDirectory({ rows, regions }: { rows: DirRow[]; regions: { id: string; name: string }[] }) {
+  const [q, setQ] = useState("");
+  const [region, setRegion] = useState("all");
+  const [cat, setCat] = useState("all");
+
+  const filtered = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return rows.filter(
+      (r) =>
+        (region === "all" || r.region === region) &&
+        (cat === "all" || r.category === cat) &&
+        (!needle || `${r.name} ${r.nameLocal || ""} ${r.address || ""} ${r.areaName} ${VENUE_CATEGORIES[r.category]?.label || ""} ${r.category}`.toLowerCase().includes(needle)),
+    );
+  }, [rows, q, region, cat]);
+
+  const groups = useMemo(() => {
+    const m = new Map<string, DirRow[]>();
+    for (const r of filtered) m.set(r.areaName, [...(m.get(r.areaName) || []), r]);
+    return [...m.entries()].sort((a, b) => b[1].length - a[1].length);
+  }, [filtered]);
+
+  const cats = useMemo(() => {
+    const c = new Map<string, number>();
+    for (const r of rows) c.set(r.category, (c.get(r.category) || 0) + 1);
+    return [...c.entries()].sort((a, b) => b[1] - a[1]);
+  }, [rows]);
+
+  const searching = q.trim().length > 0 || region !== "all" || cat !== "all";
+
+  return (
+    <section className="panel p-4 min-w-0">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+        <h2 className="text-lg font-semibold">Korean businesses &amp; venues</h2>
+        <span className="text-xs text-slate-400 font-mono">{filtered.length} of {rows.length}</span>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto] mb-3">
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search name, street, town, 한글…"
+          className="input w-full"
+          aria-label="Search venues"
+        />
+        <select value={region} onChange={(e) => setRegion(e.target.value)} className="input" aria-label="Region">
+          <option value="all">All regions</option>
+          {regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+        </select>
+        <select value={cat} onChange={(e) => setCat(e.target.value)} className="input" aria-label="Category">
+          <option value="all">All categories</option>
+          {cats.map(([c, n]) => (
+            <option key={c} value={c}>{VENUE_CATEGORIES[c as VenueCategory]?.label || c} ({n})</option>
+          ))}
+        </select>
+      </div>
+
+      {groups.length === 0 && <p className="text-sm text-slate-400">No venues match.</p>}
+
+      <div className="space-y-2">
+        {groups.map(([area, list], i) => (
+          <details key={area} open={searching || i < 3} className="rounded-lg border border-white/10">
+            <summary className="cursor-pointer select-none px-3 py-2 flex justify-between gap-2 text-sm">
+              <span className="font-medium">{area}</span>
+              <span className="text-slate-400 font-mono">{list.length}</span>
+            </summary>
+            <ul className="divide-y divide-white/5">
+              {list.map((r) => {
+                const c = VENUE_CATEGORIES[r.category];
+                return (
+                  <li key={r.id} className="px-3 py-2 flex gap-3 items-start">
+                    <span aria-hidden className="w-5 text-center shrink-0">{c?.icon}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-medium break-words">
+                        {r.name}
+                        {r.nameLocal && <span className="text-slate-400 font-normal"> · {r.nameLocal}</span>}
+                      </div>
+                      <div className="text-xs text-slate-400 break-words">
+                        {c?.label}
+                        {r.address && <> · {r.address}</>}
+                        {r.rating != null && <> · ★ {r.rating.toFixed(1)}{r.reviews ? ` (${r.reviews.toLocaleString()})` : ""}</>}
+                        {r.unverified && <span className="text-amber-300/80"> · unverified</span>}
+                      </div>
+                    </div>
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name} ${r.address || `${r.lat},${r.lng}`}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-sky-300 hover:underline shrink-0 pt-0.5"
+                    >
+                      Map ↗
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}

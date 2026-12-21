@@ -24,7 +24,7 @@ export function Recommender({ presets, initial, limit = 6 }: { presets: string[]
         <input className="input flex-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. Best Korean cafes Saturday afternoon in Fort Lee" />
         <button className="btn btn-primary" type="submit">{loading ? "…" : "Recommend"}</button>
       </form>
-      <div className="flex flex-wrap gap-1.5">{presets.map((p) => <button key={p} className="chip !whitespace-normal text-left hover:border-blue-500/50" onClick={() => run(p)}>{p}</button>)}</div>
+      <div className="flex flex-wrap gap-1.5">{presets.map((p) => <button key={p} className="chip !whitespace-normal text-left max-w-full !flex-shrink hover:border-blue-500/50" onClick={() => run(p)}>{p}</button>)}</div>
       {res && (
         <div>
           <div className="text-[12px] text-[var(--text-3)] mb-2">Interpreted as: <span className="text-[var(--text-2)]">{res.interpretation}</span></div>

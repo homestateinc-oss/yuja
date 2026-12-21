@@ -4,14 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "tsx scripts/build-data.ts && next build",
     "start": "next start",
     "ingest": "tsx scripts/ingest.ts",
     "ingest:osm": "tsx scripts/ingest.ts --only=osm",
     "db:migrate": "tsx scripts/db-migrate.ts",
     "db:sync": "tsx scripts/db-sync.ts",
     "typecheck": "tsc --noEmit",
-    "selftest": "tsx scripts/selftest.ts"
+    "selftest": "tsx scripts/selftest.ts",
+    "build:data": "tsx scripts/build-data.ts --force"
   },
   "dependencies": {
     "maplibre-gl": "^4.7.1",

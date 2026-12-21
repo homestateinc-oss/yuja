@@ -21,7 +21,13 @@ function read(): Database {
   return JSON.parse(raw) as Database;
 }
 
+/** Serverless hosts (Vercel, Netlify…) ship a read-only filesystem. */
+export const jsonReadOnly = () => Boolean(process.env.VERCEL || process.env.JSON_STORE_READONLY);
+
 function write(db: Database) {
+  if (jsonReadOnly()) {
+    throw new Error("This deployment is read-only: set DATABASE_URL (Postgres + PostGIS) to save changes.");
+  }
   mkdirSync(path.dirname(FILE), { recursive: true });
   const tmp = `${FILE}.tmp`;
   writeFileSync(tmp, JSON.stringify(db));

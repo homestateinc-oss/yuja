@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Heatmap } from "@/components/Heatmap";
 import { MapView } from "@/components/MapView";
 import { Recommender } from "@/components/Recommender";
+import { VenueDirectory } from "@/components/VenueDirectory";
+import { directoryRows } from "@/lib/server/directory";
 import { LevelPill } from "@/components/ScoreBreakdown";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Bar, Card, MoreLink, PageHeader, Stat } from "@/components/ui";
@@ -37,13 +39,13 @@ export default async function RegionPage({ params }: { params: { id: string } })
       <PageHeader title={region.name} subtitle={region.description}>
         <div className="flex gap-2">{REGIONS.map((r) => <Link key={r.id} href={`/region/${r.id}`} className={`chip ${r.id === region.id ? "chip-on" : ""}`}>{r.short}</Link>)}</div>
       </PageHeader>
+      <VenueDirectory rows={directoryRows(venues)} />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Stat label="Venues" value={venues.length} />
         <Stat label="Areas" value={areas.length} />
         <Stat label="Organizations" value={orgs.length} />
         <Stat label="Events listed" value={events.length} note={`${events.filter((e) => e.start).length} dated`} />
       </div>
-      <MapView venues={venues.map(toLite)} events={eventPins(events)} regions={REGIONS} initialRegion={region.id} height="520px" showModerateDefault={db.settings.showModerateByDefault} />
       <div className="grid lg:grid-cols-3 gap-4">
         <Card title="Area ranking" action={<MoreLink href="/rankings" />}>
           <ol className="space-y-2.5">
@@ -73,6 +75,9 @@ export default async function RegionPage({ params }: { params: { id: string } })
             ))}</tbody>
           </table>
         </div>
+      </Card>
+      <Card title="Map">
+        <MapView venues={venues.map(toLite)} events={eventPins(events)} regions={REGIONS} initialRegion={region.id} height="520px" showModerateDefault={db.settings.showModerateByDefault} />
       </Card>
     </div>
   );

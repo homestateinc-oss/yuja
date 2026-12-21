@@ -24,7 +24,7 @@ export interface DirRow {
   unverified: boolean;
 }
 
-export function VenueDirectory({ rows, regions }: { rows: DirRow[]; regions: { id: string; name: string }[] }) {
+export function VenueDirectory({ rows, regions = [] }: { rows: DirRow[]; regions?: { id: string; name: string }[] }) {
   const [q, setQ] = useState("");
   const [region, setRegion] = useState("all");
   const [cat, setCat] = useState("all");
@@ -59,7 +59,7 @@ export function VenueDirectory({ rows, regions }: { rows: DirRow[]; regions: { i
         <h2 className="text-lg font-semibold">Korean businesses &amp; venues</h2>
         <span className="text-xs text-slate-400 font-mono">{filtered.length} of {rows.length}</span>
       </div>
-      <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto] mb-3">
+      <div className={`grid gap-2 mb-3 ${regions.length ? "sm:grid-cols-[1fr_auto_auto]" : "sm:grid-cols-[1fr_auto]"}`}>
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -67,10 +67,12 @@ export function VenueDirectory({ rows, regions }: { rows: DirRow[]; regions: { i
           className="input w-full"
           aria-label="Search venues"
         />
-        <select value={region} onChange={(e) => setRegion(e.target.value)} className="input" aria-label="Region">
-          <option value="all">All regions</option>
-          {regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-        </select>
+        {regions.length > 0 && (
+          <select value={region} onChange={(e) => setRegion(e.target.value)} className="input" aria-label="Region">
+            <option value="all">All regions</option>
+            {regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+          </select>
+        )}
         <select value={cat} onChange={(e) => setCat(e.target.value)} className="input" aria-label="Category">
           <option value="all">All categories</option>
           {cats.map(([c, n]) => (

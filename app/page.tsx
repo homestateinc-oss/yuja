@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Heatmap } from "@/components/Heatmap";
 import { Recommender } from "@/components/Recommender";
-import { VenueDirectory, type DirRow } from "@/components/VenueDirectory";
+import { VenueDirectory } from "@/components/VenueDirectory";
+import { directoryRows } from "@/lib/server/directory";
 import { LevelPill } from "@/components/ScoreBreakdown";
 import { StatusBadge, StatusLegend } from "@/components/StatusBadge";
 import { Bar, Card, MoreLink, PageHeader, Stat } from "@/components/ui";
@@ -9,7 +10,7 @@ import { ORG_CATEGORIES, VENUE_CATEGORIES } from "@/lib/categories";
 import { aggregatePattern, bestSlots, nowSlotET } from "@/lib/patterns";
 import { getAreas, getData } from "@/lib/queries";
 import { PRESET_QUERIES } from "@/lib/recommend";
-import { AREAS, REGIONS } from "@/lib/regions";
+import { REGIONS } from "@/lib/regions";
 import { DAYS, TIME_SLOTS } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -28,18 +29,7 @@ export default async function Overview() {
   const newest = [...scored].sort((a, b) => b.firstSeen.localeCompare(a.firstSeen) || b.score.score - a.score.score).slice(0, 6);
   const recent = [...scored].sort((a, b) => b.lastUpdated.localeCompare(a.lastUpdated)).slice(0, 6);
   const activeSources = db.sources.filter((s) => s.lastSuccessAt).length;
-  const areaName = new Map(AREAS.map((a) => [a.id, a.name]));
-  const regionName = new Map(REGIONS.map((r) => [r.id, r.name]));
-  const directory: DirRow[] = scored
-    .filter((v) => !v.hidden && !v.mergedInto)
-    .sort((a, b) => b.score.score - a.score.score)
-    .map((v) => ({
-      id: v.id, name: v.name, nameLocal: v.nameLocal, category: v.category, region: v.region,
-      areaId: v.areaId, areaName: (v.areaId && areaName.get(v.areaId)) || `Elsewhere in ${regionName.get(v.region) || v.region}`,
-      address: v.address, lat: v.lat, lng: v.lng,
-      rating: v.popularity?.rating, reviews: v.popularity?.reviewCount, score: v.score.score,
-      unverified: !v.verified && v.koreanRelevance < 0.75,
-    }));
+  const directory = directoryRows(scored);
 
   return (
     <div className="space-y-5">

@@ -1,0 +1,21 @@
+import type { DirRow } from "@/components/VenueDirectory";
+import { AREAS, REGIONS } from "@/lib/regions";
+import type { ScoredVenue } from "@/lib/scoring";
+
+const areaName = new Map(AREAS.map((a) => [a.id, a.name]));
+const regionName = new Map(REGIONS.map((r) => [r.id, r.name]));
+
+/** Rows for the plain venue list (home page and region pages). */
+export function directoryRows(scored: ScoredVenue[]): DirRow[] {
+  return scored
+    .filter((v) => !v.hidden && !v.mergedInto)
+    .sort((a, b) => b.score.score - a.score.score)
+    .map((v) => ({
+      id: v.id, name: v.name, nameLocal: v.nameLocal, category: v.category, region: v.region,
+      areaId: v.areaId,
+      areaName: (v.areaId && areaName.get(v.areaId)) || `Elsewhere in ${regionName.get(v.region) || v.region}`,
+      address: v.address, lat: v.lat, lng: v.lng,
+      rating: v.popularity?.rating, reviews: v.popularity?.reviewCount, score: v.score.score,
+      unverified: !v.verified && v.koreanRelevance < 0.75,
+    }));
+}

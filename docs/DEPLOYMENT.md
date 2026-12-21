@@ -8,7 +8,7 @@
    and the file is bundled with every server route.
 
 Without `DATABASE_URL` the site is a **read-only snapshot**: browsing, map, rankings and
-recommendations all work; admin edits are refused and the hourly cron replies `skipped`.
+recommendations all work; admin edits are refused and the daily cron replies `skipped`.
 Admin is disabled (503) until you set `ADMIN_TOKEN`. To make it writable and self-refreshing,
 add Postgres as in Option A below.
 
@@ -29,7 +29,7 @@ add Postgres as in Option A below.
    - any provider keys from `.env.example`
    - `NEXT_PUBLIC_MAP_STYLE_URL` (optional)
    - `NOMINATIM_USER_AGENT` with a real contact address for your deployment
-5. **Scheduled refresh.** `vercel.json` defines a cron job that calls `/api/cron` every hour. Vercel sends `Authorization: Bearer $CRON_SECRET` automatically. Each run executes only the sources that are due (OSM weekly, events every 6 h, and so on), so hourly calls never exceed provider limits. On the Hobby plan crons run daily; adjust the schedule to match.
+5. **Scheduled refresh.** `vercel.json` defines a cron job that calls `/api/cron` once a day (09:17 UTC), the most the free Hobby plan allows. Vercel sends `Authorization: Bearer $CRON_SECRET` automatically. Each run executes only the sources that are due (OSM weekly, events every 6 h, and so on), so calls never exceed provider limits. On the Pro plan you can make it hourly (`0 * * * *`).
 6. **Long ingests.** A full OSM sweep (about 8 minutes) exceeds serverless time limits. Run the weekly OSM refresh from a machine or a GitHub Action with `npm run ingest -- --only=osm`, and keep cron for the faster event sources.
 
 Notes:

@@ -18,6 +18,7 @@ export function directoryRows(scored: ScoredVenue[]): DirRow[] {
       address: v.address, lat: v.lat, lng: v.lng,
       rating: v.popularity?.rating, reviews: v.popularity?.reviewCount, score: v.score.score,
       unverified: !v.verified && v.koreanRelevance < 0.75,
+      jurisdiction: v.jurisdiction,
     }));
 }
 
@@ -30,6 +31,7 @@ export function busyRows(scored: ScoredVenue[]): BusyRow[] {
       areaName: (v.areaId && areaName.get(v.areaId)) || `Elsewhere in ${regionName.get(v.region) || v.region}`,
       address: v.address, lat: v.lat, lng: v.lng, score: v.score.score,
       rating: v.popularity?.rating, reviews: v.popularity?.reviewCount,
+      jurisdiction: v.jurisdiction,
       m: v.pattern.matrix.flat().map((x) => Math.round(x * 100) / 100),
     }));
 }

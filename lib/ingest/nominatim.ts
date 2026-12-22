@@ -193,3 +193,21 @@ export async function geocode(query: string): Promise<{ lat: number; lng: number
   return { lat: +r.lat, lng: +r.lon, display: r.display_name, osmUrl: `https://www.openstreetmap.org/${r.osm_type}/${r.osm_id}` };
 }
 
+
+/** Reverse-geocode a point to its address parts (county, city, state…). */
+export async function reverseAddress(lat: number, lng: number): Promise<Record<string, string> | null> {
+  const p = new URLSearchParams({ lat: String(lat), lon: String(lng), format: "jsonv2", zoom: "14", addressdetails: "1" });
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(`${BASE}/reverse?${p}`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30_000) });
+      if (res.status === 429 || res.status >= 500) throw new Error(`Nominatim ${res.status}`);
+      if (!res.ok) return null;
+      const j = (await res.json()) as { address?: Record<string, string> };
+      await sleep(DELAY);
+      return j.address || null;
+    } catch (e) {
+      if (attempt >= 2) throw e;
+      await sleep(5000 * (attempt + 1));
+    }
+  }
+}

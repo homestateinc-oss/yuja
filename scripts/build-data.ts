@@ -9,6 +9,7 @@ const OSM_FILES = [
   "data/osm-venues-pass2.json",
   "data/osm-venues-annandale.json",
   "data/osm-venues-pass3.json",
+  "data/osm-venues-nova.json",
 ].filter((f) => existsSync(f));
 
 process.env.JSON_STORE_WRITABLE = "1"; // the build step is the one place a serverless host can write

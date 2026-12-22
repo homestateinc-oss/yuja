@@ -1,5 +1,5 @@
 import { recommend, type RecQuery } from "./recommend";
-import { AREAS } from "./regions";
+import { AREAS, inScope } from "./regions";
 import { scoreAll, scoreAreas, type ScoredVenue } from "./scoring";
 import { loadDb } from "./store";
 import type { Database, KEvent, VenueCategory } from "./types";
@@ -10,7 +10,9 @@ import { distanceM, hoursSince } from "./util";
 let memo: { key: string; db: Database; scored: ScoredVenue[] } | null = null;
 
 export async function getData() {
-  const db = await loadDb();
+  const raw = await loadDb();
+  // Public views only show venues inside each region's chosen counties (see REGION_JURISDICTIONS).
+  const db = { ...raw, venues: raw.venues.filter(inScope) };
   const key = `${db.meta.lastIngestAt}|${db.venues.length}|${db.events.length}|${JSON.stringify(db.settings.weights)}|${db.venues.reduce((n, v) => n + (v.hidden ? 1 : 0) + (v.verified ? 2 : 0), 0)}|${db.settings.enabledRegions.join()}`;
   if (!memo || memo.key !== key) memo = { key, db, scored: scoreAll(db) };
   return { db: memo.db, scored: memo.scored };

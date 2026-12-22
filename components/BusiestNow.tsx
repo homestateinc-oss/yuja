@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { VENUE_CATEGORIES } from "@/lib/categories";
+import { JurisdictionTabs, jurisdictionMatch } from "./JurisdictionTabs";
 import type { VenueCategory } from "@/lib/types";
 
 // "Usually busiest now": venues ranked by TYPICAL activity for a day/time slot.
@@ -23,6 +24,7 @@ export interface BusyRow {
   score: number; // 0–100 overall activity score
   rating?: number;
   reviews?: number;
+  jurisdiction?: string;
   /** 7×5 expected-activity matrix (Mon..Sun × morning..night), 0–1, flattened row-major */
   m: number[];
 }
@@ -54,17 +56,19 @@ export function BusiestNow({
   const [slot, setSlot] = useState(start.slot);
   const [cat, setCat] = useState<string>("all");
   const [region, setRegion] = useState("all");
+  const [juris, setJuris] = useState("all");
   const isNow = !!now && day === now.day && slot === now.slot;
 
+  const inRegion = useMemo(() => rows.filter((r) => region === "all" || r.region === region), [rows, region]);
   const ranked = useMemo(() => {
     const i = day * 5 + slot;
-    return rows
-      .filter((r) => region === "all" || r.region === region)
+    return inRegion
+      .filter((r) => jurisdictionMatch(r, juris))
       .map((r) => ({ r, e: r.m[i] ?? 0 }))
       .filter((x) => x.e > 0.4)
       .map((x) => ({ ...x, rank: x.e * 0.6 + (x.r.score / 100) * 0.4 }))
       .sort((a, b) => b.rank - a.rank);
-  }, [rows, day, slot, region]);
+  }, [inRegion, day, slot, juris]);
 
   const cats = useMemo(() => {
     const c = new Map<string, number>();
@@ -97,13 +101,14 @@ export function BusiestNow({
           {SLOTS.map((s, i) => <option key={s} value={i}>{s}{now && day === now.day && i === now.slot ? " (now)" : ""}</option>)}
         </select>
         {regions.length > 0 && (
-          <select className="input col-span-2 sm:col-span-1" value={region} onChange={(e) => setRegion(e.target.value)} aria-label="Region">
+          <select className="input col-span-2 sm:col-span-1" value={region} onChange={(e) => { setRegion(e.target.value); setJuris("all"); }} aria-label="Region">
             <option value="all">All regions</option>
             {regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select>
         )}
       </div>
 
+      <JurisdictionTabs rows={inRegion} value={juris} onChange={setJuris} />
       <div role="tablist" aria-label="Filter by category" className="flex gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible pb-2 mb-2 -mx-1 px-1">
         <button role="tab" aria-selected={cat === "all"} onClick={() => setCat("all")} className={`chip !text-[12px] !py-1 !px-2.5 ${cat === "all" ? "chip-on" : ""}`}>
           All <span className="font-mono opacity-70">{ranked.length}</span>

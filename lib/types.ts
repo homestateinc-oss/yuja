@@ -58,6 +58,8 @@ export interface Venue {
   phone?: string;
   openingHours?: string; // raw OSM/Google format string
   cuisine?: string;
+  /** County, independent city or NYC borough (OSM reverse geocoding). */
+  jurisdiction?: string;
   /** Why this place is considered Korean-community relevant. */
   relevanceReason: string;
   /** 0–1: strength of Korean cultural relevance (rule-based, explained). */

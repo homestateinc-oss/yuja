@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { VENUE_CATEGORIES } from "@/lib/categories";
+import { JurisdictionTabs, jurisdictionMatch } from "./JurisdictionTabs";
 import type { VenueCategory } from "@/lib/types";
 
 // Plain, always-visible list of every venue/business, grouped by area.
@@ -22,15 +23,17 @@ export interface DirRow {
   reviews?: number;
   score: number;
   unverified: boolean;
+  jurisdiction?: string;
 }
 
 export function VenueDirectory({ rows, regions = [] }: { rows: DirRow[]; regions?: { id: string; name: string }[] }) {
   const [q, setQ] = useState("");
   const [region, setRegion] = useState("all");
   const [cat, setCat] = useState("all");
+  const [juris, setJuris] = useState("all");
 
   // region + search first, so the category buttons can show counts for what's in view
-  const base = useMemo(() => {
+  const regional = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return rows.filter(
       (r) =>
@@ -38,6 +41,7 @@ export function VenueDirectory({ rows, regions = [] }: { rows: DirRow[]; regions
         (!needle || `${r.name} ${r.nameLocal || ""} ${r.address || ""} ${r.areaName} ${VENUE_CATEGORIES[r.category]?.label || ""} ${r.category}`.toLowerCase().includes(needle)),
     );
   }, [rows, q, region]);
+  const base = useMemo(() => regional.filter((r) => jurisdictionMatch(r, juris)), [regional, juris]);
   const filtered = useMemo(() => (cat === "all" ? base : base.filter((r) => r.category === cat)), [base, cat]);
 
   const groups = useMemo(() => {
@@ -52,7 +56,7 @@ export function VenueDirectory({ rows, regions = [] }: { rows: DirRow[]; regions
     return [...c.entries()].sort((a, b) => b[1] - a[1]);
   }, [base]);
 
-  const searching = q.trim().length > 0 || region !== "all" || cat !== "all";
+  const searching = q.trim().length > 0 || region !== "all" || cat !== "all" || juris !== "all";
 
   return (
     <section className="panel p-4 min-w-0">
@@ -60,6 +64,7 @@ export function VenueDirectory({ rows, regions = [] }: { rows: DirRow[]; regions
         <h2 className="text-lg font-semibold">Korean businesses &amp; venues</h2>
         <span className="text-xs text-slate-400 font-mono">{filtered.length} of {rows.length}</span>
       </div>
+      <JurisdictionTabs rows={regional} value={juris} onChange={setJuris} />
       <div role="tablist" aria-label="Filter by category" className="flex gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible pb-2 mb-2 -mx-1 px-1">
         <button role="tab" aria-selected={cat === "all"} onClick={() => setCat("all")} className={`chip !text-[12px] !py-1 !px-2.5 ${cat === "all" ? "chip-on" : ""}`}>
           All <span className="font-mono opacity-70">{base.length}</span>
@@ -82,7 +87,7 @@ export function VenueDirectory({ rows, regions = [] }: { rows: DirRow[]; regions
           aria-label="Search venues"
         />
         {regions.length > 0 && (
-          <select value={region} onChange={(e) => setRegion(e.target.value)} className="input" aria-label="Region">
+          <select value={region} onChange={(e) => { setRegion(e.target.value); setJuris("all"); }} className="input" aria-label="Region">
             <option value="all">All regions</option>
             {regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select>

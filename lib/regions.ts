@@ -21,7 +21,7 @@ export const REGIONS: Region[] = [
     center: [-77.15, 38.95],
     zoom: 9.4,
     bbox: [-77.55, 38.7, -76.7, 39.35],
-    description: "D.C., Northern Virginia (Fairfax County, Annandale, Centreville) and Montgomery & Howard Counties, Maryland.",
+    description: "Washington, D.C.; Fairfax and Arlington counties in Virginia; Montgomery and Howard counties in Maryland.",
   },
   {
     id: "nj",
@@ -50,10 +50,13 @@ type AreaDef = Omit<Area, "census">;
 export const AREAS: AreaDef[] = [
   // ---- DC Metro ----
   { id: "annandale", name: "Annandale, VA", region: "dc", state: "VA", center: [-77.196, 38.831], bbox: [-77.25, 38.8, -77.15, 38.865], zips: ["22003", "22151"] },
+  { id: "falls_church", name: "Seven Corners / Bailey's Crossroads, VA", region: "dc", state: "VA", center: [-77.175, 38.88], bbox: [-77.21, 38.865, -77.15, 38.905], zips: ["22041", "22042", "22044", "22046"] },
   { id: "centreville", name: "Centreville, VA", region: "dc", state: "VA", center: [-77.43, 38.842], bbox: [-77.47, 38.82, -77.4, 38.865], zips: ["20120", "20121"] },
+  { id: "chantilly", name: "Chantilly, VA", region: "dc", state: "VA", center: [-77.435, 38.89], bbox: [-77.47, 38.865, -77.4, 38.92], zips: ["20151", "20152"] },
+  { id: "springfield_burke", name: "Springfield / Burke, VA", region: "dc", state: "VA", center: [-77.23, 38.775], bbox: [-77.3, 38.745, -77.16, 38.8], zips: ["22150", "22152", "22015"] },
   { id: "fairfax", name: "Fairfax / Merrifield / Vienna, VA", region: "dc", state: "VA", center: [-77.26, 38.87], bbox: [-77.33, 38.84, -77.21, 38.91], zips: ["22030", "22031", "22180", "22182"] },
   { id: "washington_dc", name: "Washington, D.C. (core)", region: "dc", state: "DC", center: [-77.036, 38.905], bbox: [-77.08, 38.885, -77.0, 38.93], zips: ["20001", "20005", "20008", "20009", "20036"] },
-  { id: "college_park", name: "College Park, MD", region: "dc", state: "MD", center: [-76.937, 38.99], bbox: [-76.965, 38.97, -76.91, 39.01], zips: ["20740", "20742"] },
+  { id: "arlington", name: "Arlington, VA", region: "dc", state: "VA", center: [-77.1, 38.88], bbox: [-77.172, 38.827, -77.04, 38.934], zips: ["22201", "22202", "22203", "22204", "22205", "22206", "22207", "22209"] },
   { id: "rockville", name: "Rockville, MD", region: "dc", state: "MD", center: [-77.146, 39.08], bbox: [-77.185, 39.05, -77.1, 39.11], zips: ["20850", "20852", "20853"] },
   { id: "gaithersburg", name: "Gaithersburg, MD", region: "dc", state: "MD", center: [-77.205, 39.13], bbox: [-77.25, 39.11, -77.16, 39.165], zips: ["20877", "20878"] },
   { id: "ellicott_city", name: "Ellicott City / Columbia (Rt. 40), MD", region: "dc", state: "MD", center: [-76.83, 39.275], bbox: [-76.885, 39.245, -76.77, 39.3], zips: ["21042", "21043"] },
@@ -97,4 +100,22 @@ export function regionFor(lng: number, lat: number): RegionId | undefined {
   const a = areaFor(lng, lat);
   if (a) return a.region;
   return REGIONS.find((r) => lng >= r.bbox[0] && lng <= r.bbox[2] && lat >= r.bbox[1] && lat <= r.bbox[3])?.id;
+}
+
+/**
+ * Counties / cities each region is limited to. Venues tagged with any other
+ * jurisdiction are left out of every public list, ranking and count (admin still
+ * sees them). D.C. area: the District plus Fairfax and Arlington counties (VA)
+ * and Montgomery and Howard counties (MD). Independent cities such as the City of
+ * Fairfax, Falls Church and Alexandria are not part of Fairfax County.
+ */
+export const REGION_JURISDICTIONS: Partial<Record<RegionId, string[]>> = {
+  dc: ["Washington, D.C.", "Fairfax County", "Arlington County", "Montgomery County", "Howard County"],
+};
+
+export function inScope(v: { region: RegionId; jurisdiction?: string; areaId?: string }): boolean {
+  const allowed = REGION_JURISDICTIONS[v.region];
+  if (!allowed) return true;
+  if (v.jurisdiction) return allowed.includes(v.jurisdiction);
+  return !!v.areaId; // not looked up yet: keep only if inside a tracked area
 }

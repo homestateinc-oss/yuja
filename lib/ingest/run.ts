@@ -3,7 +3,8 @@ import path from "node:path";
 import { CURATED_ORGS, CURATED_RECURRING_EVENTS, CURATED_VENUES } from "../../data/curated";
 import { upsertVenues } from "../dedupe";
 import { bus } from "../bus";
-import { areaFor, regionFor } from "../regions";
+import { AREAS, areaFor, regionFor } from "../regions";
+import { jKey, readJurisdictionCache } from "../jurisdiction";
 import { isNonVenue } from "../relevance";
 import { scoreAreas } from "../scoring";
 import { loadDb, store } from "../store";
@@ -166,6 +167,29 @@ export async function runIngest(opts: RunOptions = {}) {
         await store().saveAreas(areas);
         return areas.filter((a) => a.census).length;
       });
+    }
+
+    // ---- county / city / borough (offline, from the committed cache) ----
+    {
+      const jc = readJurisdictionCache();
+      let tagged = 0, moved = 0;
+      db.venues = db.venues.map((v) => {
+        const j = jc[jKey(v.lat, v.lng)];
+        if (!j) return v;
+        tagged++;
+        let areaId = v.areaId;
+        // An area box can spill over a border (e.g. Rosslyn VA inside the D.C. box):
+        // keep the venue in an area of its real state.
+        const cur = AREAS.find((a) => a.id === areaId);
+        if (cur && cur.state !== j.state) {
+          const better = AREAS.find((a) => a.region === v.region && a.state === j.state && v.lng >= a.bbox[0] && v.lng <= a.bbox[2] && v.lat >= a.bbox[1] && v.lat <= a.bbox[3]);
+          areaId = better?.id;
+          moved++;
+        }
+        return v.jurisdiction === j.name && v.areaId === areaId ? v : { ...v, jurisdiction: j.name, areaId };
+      });
+      await store().saveVenues(db.venues);
+      if (tagged) log(`  county/city tagged on ${tagged} venues${moved ? `, ${moved} moved to an area in their own state` : ""}`);
     }
 
     // ---- recompute & snapshot history ----

@@ -1,4 +1,5 @@
 import type { DirRow } from "@/components/VenueDirectory";
+import type { BusyRow } from "@/components/BusiestNow";
 import { AREAS, REGIONS } from "@/lib/regions";
 import type { ScoredVenue } from "@/lib/scoring";
 
@@ -17,5 +18,18 @@ export function directoryRows(scored: ScoredVenue[]): DirRow[] {
       address: v.address, lat: v.lat, lng: v.lng,
       rating: v.popularity?.rating, reviews: v.popularity?.reviewCount, score: v.score.score,
       unverified: !v.verified && v.koreanRelevance < 0.75,
+    }));
+}
+
+/** Rows for "Busiest right now": each venue's 7×5 expected-activity matrix, flattened. */
+export function busyRows(scored: ScoredVenue[]): BusyRow[] {
+  return scored
+    .filter((v) => !v.hidden && !v.mergedInto)
+    .map((v) => ({
+      id: v.id, name: v.name, nameLocal: v.nameLocal, category: v.category, region: v.region,
+      areaName: (v.areaId && areaName.get(v.areaId)) || `Elsewhere in ${regionName.get(v.region) || v.region}`,
+      address: v.address, lat: v.lat, lng: v.lng, score: v.score.score,
+      rating: v.popularity?.rating, reviews: v.popularity?.reviewCount,
+      m: v.pattern.matrix.flat().map((x) => Math.round(x * 100) / 100),
     }));
 }

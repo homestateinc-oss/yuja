@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Heatmap } from "@/components/Heatmap";
 import { Recommender } from "@/components/Recommender";
 import { VenueDirectory } from "@/components/VenueDirectory";
-import { directoryRows } from "@/lib/server/directory";
-import { LevelPill } from "@/components/ScoreBreakdown";
+import { BusiestNow } from "@/components/BusiestNow";
+import { busyRows, directoryRows } from "@/lib/server/directory";
 import { StatusBadge, StatusLegend } from "@/components/StatusBadge";
 import { Bar, Card, MoreLink, PageHeader, Stat } from "@/components/ui";
 import { ORG_CATEGORIES, VENUE_CATEGORIES } from "@/lib/categories";
@@ -21,9 +21,6 @@ export default async function Overview() {
   const now = nowSlotET();
   const upcoming = db.events.filter((e) => e.start && new Date(e.start).getTime() > Date.now()).sort((a, b) => a.start!.localeCompare(b.start!));
   const recurring = db.events.filter((e) => !e.start);
-  const nowTop = now
-    ? [...scored].map((v) => ({ v, x: v.pattern.matrix[now.day][now.slot] * 0.6 + (v.score.score / 100) * 0.4 })).filter((x) => x.v.pattern.matrix[now.day][now.slot] > 0.4).sort((a, b) => b.x - a.x).slice(0, 6)
-    : [];
   const overall = aggregatePattern(scored.map((v) => v.pattern));
   const districts = [...areas].sort((a, b) => b.counts.venues - a.counts.venues).slice(0, 6);
   const newest = [...scored].sort((a, b) => b.firstSeen.localeCompare(a.firstSeen) || b.score.score - a.score.score).slice(0, 6);
@@ -41,6 +38,8 @@ export default async function Overview() {
         <div className="panel p-4 border-amber-500/40 text-amber-200 text-sm">No data yet. Run <code className="font-mono">npm run ingest</code> to load venues from OpenStreetMap and the curated organization directory.</div>
       )}
 
+      <BusiestNow rows={busyRows(scored)} now={now} regions={REGIONS.map((r) => ({ id: r.id, name: r.name }))} />
+
       <VenueDirectory rows={directory} regions={REGIONS.map((r) => ({ id: r.id, name: r.name }))} />
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
@@ -51,7 +50,7 @@ export default async function Overview() {
         <Stat label="Sources reporting" value={`${activeSources}/${db.sources.length}`} note="see Settings → Data sources" />
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-4">
+      <div className="grid lg:grid-cols-2 gap-4">
         <Card title="Highest-activity areas" action={<MoreLink href="/rankings" />} className="lg:col-span-1">
           <ol className="space-y-2.5">
             {areas.slice(0, 7).map((a, i) => (
@@ -67,20 +66,6 @@ export default async function Overview() {
           <p className="text-[11px] text-[var(--text-3)] mt-3">Area Opportunity Score — see Area Rankings for the 8 components and their data status.</p>
         </Card>
 
-        <Card title={now ? `Right now · ${DAYS[now.day]} ${TIME_SLOTS[now.slot].label} (ET)` : "Right now"} action={<StatusBadge status="estimated" />}>
-          {!now && <p className="text-[13px] text-[var(--text-3)]">1–6 AM is outside the modeled hours.</p>}
-          <ul className="space-y-2">
-            {nowTop.map(({ v }) => (
-              <li key={v.id} className="flex items-center justify-between gap-2 text-[13px]">
-                <span className="truncate">{VENUE_CATEGORIES[v.category].icon} {v.name}<span className="block text-[11px] text-[var(--text-3)] truncate">{v.address}</span></span>
-                <LevelPill level={v.score.level} score={v.score.score} />
-              </li>
-            ))}
-          </ul>
-          <p className="text-[11px] text-[var(--text-3)] mt-3">
-            Current public activity indicators: <b>no connected provider supplies live readings</b>{db.sources.some((s) => s.liveCapable && s.configured) ? "" : " (connect a licensed foot-traffic feed in Settings)"}. This list is a model estimate from category, published hours and listed events.
-          </p>
-        </Card>
 
         <Card title="Recommended destinations">
           <Recommender presets={PRESET_QUERIES.slice(0, 3)} limit={3} />

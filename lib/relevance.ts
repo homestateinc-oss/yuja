@@ -82,9 +82,14 @@ export function koreatownOf(addr: Record<string, string | undefined> | undefined
 }
 
 /** Map OSM tags to our category. */
+/** Names that mark a Korean pub / drinking spot (pocha, soju bar, hof…). */
+export const NIGHTLIFE_NAME = /pocha|pojangmacha|포차|soju|\bhof\b|nogari|술집/i;
+
 export function categoryFromOsm(cls: string, type: string, name: string): VenueCategory {
   const n = name.toLowerCase();
   if (type === "karaoke_box" || /karaoke|noraebang|노래/.test(n)) return "karaoke";
+  // Korean pubs (pocha, soju/hof bars) are often tagged as restaurants in OSM.
+  if (NIGHTLIFE_NAME.test(n)) return "bar_lounge";
   if (cls === "amenity" && (type === "restaurant" || type === "fast_food" || type === "food_court")) {
     if (/caf[eé]|bakery|bingsu|dessert|tea\b/.test(n)) return "cafe_bakery";
     return "restaurant";

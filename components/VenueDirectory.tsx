@@ -24,6 +24,7 @@ export interface DirRow {
   score: number;
   unverified: boolean;
   jurisdiction?: string;
+  nightlife?: boolean;
 }
 
 export function VenueDirectory({ rows, regions = [] }: { rows: DirRow[]; regions?: { id: string; name: string }[] }) {
@@ -42,7 +43,7 @@ export function VenueDirectory({ rows, regions = [] }: { rows: DirRow[]; regions
     );
   }, [rows, q, region]);
   const base = useMemo(() => regional.filter((r) => jurisdictionMatch(r, juris)), [regional, juris]);
-  const filtered = useMemo(() => (cat === "all" ? base : base.filter((r) => r.category === cat)), [base, cat]);
+  const filtered = useMemo(() => (cat === "all" ? base : cat === "nightlife" ? base.filter((r) => r.nightlife) : base.filter((r) => r.category === cat)), [base, cat]);
 
   const groups = useMemo(() => {
     const m = new Map<string, DirRow[]>();
@@ -68,6 +69,9 @@ export function VenueDirectory({ rows, regions = [] }: { rows: DirRow[]; regions
       <div role="tablist" aria-label="Filter by category" className="flex gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible pb-2 mb-2 -mx-1 px-1">
         <button role="tab" aria-selected={cat === "all"} onClick={() => setCat("all")} className={`chip !text-[12px] !py-1 !px-2.5 ${cat === "all" ? "chip-on" : ""}`}>
           All <span className="font-mono opacity-70">{base.length}</span>
+        </button>
+        <button role="tab" aria-selected={cat === "nightlife"} onClick={() => setCat(cat === "nightlife" ? "all" : "nightlife")} className={`chip !text-[12px] !py-1 !px-2.5 ${cat === "nightlife" ? "chip-on" : ""}`} title="Bars, karaoke, Korean pubs (pocha, soju, hof) and places open past midnight">
+          <span aria-hidden>🌙</span> Nightlife <span className="font-mono opacity-70">{base.filter((r) => r.nightlife).length}</span>
         </button>
         {cats.map(([c, n]) => {
           const meta = VENUE_CATEGORIES[c as VenueCategory];

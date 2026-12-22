@@ -5,7 +5,7 @@ import { upsertVenues } from "../dedupe";
 import { bus } from "../bus";
 import { AREAS, areaFor, regionFor } from "../regions";
 import { jKey, readJurisdictionCache } from "../jurisdiction";
-import { isNonVenue } from "../relevance";
+import { isNonVenue, NIGHTLIFE_NAME } from "../relevance";
 import { scoreAreas } from "../scoring";
 import { loadDb, store } from "../store";
 import type { Database, KEvent, Organization, SourceStatus, Venue } from "../types";
@@ -95,7 +95,10 @@ export async function runIngest(opts: RunOptions = {}) {
         } else {
           venues = (await ingestNominatim({ log })).venues;
         }
-        venues = venues.filter((v) => !isNonVenue(v.name));
+        venues = venues
+          .filter((v) => !isNonVenue(v.name))
+          // Korean pubs saved as restaurants in older snapshots
+          .map((v) => (v.category === "restaurant" && NIGHTLIFE_NAME.test(v.name) ? { ...v, category: "bar_lounge" as const } : v));
         const r = upsertVenues(db.venues, venues);
         db.venues = r.venues;
         log(`  +${r.added} new, ${r.updated} updated, ${r.merged} merged as duplicates`);

@@ -25,6 +25,7 @@ export interface BusyRow {
   rating?: number;
   reviews?: number;
   jurisdiction?: string;
+  nightlife?: boolean;
   /** 7×5 expected-activity matrix (Mon..Sun × morning..night), 0–1, flattened row-major */
   m: number[];
 }
@@ -77,7 +78,7 @@ export function BusiestNow({
   }, [ranked]);
 
   const [more, setMore] = useState(0);
-  const pool = cat === "all" ? ranked : ranked.filter((x) => x.r.category === cat);
+  const pool = cat === "all" ? ranked : cat === "nightlife" ? ranked.filter((x) => x.r.nightlife) : ranked.filter((x) => x.r.category === cat);
   const shown = pool.slice(0, limit + more);
 
   return (
@@ -114,6 +115,9 @@ export function BusiestNow({
       <div role="tablist" aria-label="Filter by category" className="flex gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible pb-2 mb-2 -mx-1 px-1">
         <button role="tab" aria-selected={cat === "all"} onClick={() => { setCat("all"); setMore(0); }} className={`chip !text-[12px] !py-1 !px-2.5 ${cat === "all" ? "chip-on" : ""}`}>
           All <span className="font-mono opacity-70">{ranked.length}</span>
+        </button>
+        <button role="tab" aria-selected={cat === "nightlife"} onClick={() => { setCat(cat === "nightlife" ? "all" : "nightlife"); setMore(0); }} className={`chip !text-[12px] !py-1 !px-2.5 ${cat === "nightlife" ? "chip-on" : ""}`} title="Bars, karaoke, Korean pubs (pocha, soju, hof) and places open past midnight">
+          <span aria-hidden>🌙</span> Nightlife <span className="font-mono opacity-70">{ranked.filter((x) => x.r.nightlife).length}</span>
         </button>
         {cats.map(([c, n]) => (
           <button key={c} role="tab" aria-selected={cat === c} onClick={() => { setCat(cat === c ? "all" : c); setMore(0); }} className={`chip !text-[12px] !py-1 !px-2.5 ${cat === c ? "chip-on" : ""}`}>

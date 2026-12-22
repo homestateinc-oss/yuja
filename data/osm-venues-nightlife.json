@@ -1,0 +1,360 @@
+{
+ "fetchedAt": "2026-12-22T18:15:37.028Z",
+ "requests": 210,
+ "venues": [
+  {
+   "id": "osm-n9454640033",
+   "name": "Glam Karaoke",
+   "category": "karaoke",
+   "region": "dc",
+   "areaId": "annandale",
+   "address": "Little River Turnpike Service Road, Annandale, Virginia 22023",
+   "city": "Annandale",
+   "state": "Virginia",
+   "zip": "22023",
+   "lat": 38.8299889,
+   "lng": -77.1878143,
+   "relevanceReason": "In OSM-mapped neighborhood \"Koreatown\" (no Korean name/tag; lower confidence)",
+   "koreanRelevance": 0.7,
+   "youngAdultProgramming": null,
+   "popularity": null,
+   "footTraffic": null,
+   "provenance": [
+    {
+     "source": "OpenStreetMap (Nominatim)",
+     "sourceUrl": "https://www.openstreetmap.org/node/9454640033",
+     "license": "ODbL 1.0 © OpenStreetMap contributors",
+     "retrievedAt": "2026-12-22T18:10:43.026Z",
+     "status": "recent"
+    }
+   ],
+   "verified": false,
+   "firstSeen": "2026-12-22T18:10:43.026Z",
+   "lastUpdated": "2026-12-22T18:10:43.026Z"
+  },
+  {
+   "id": "osm-n7737805948",
+   "name": "Baden",
+   "category": "karaoke",
+   "region": "dc",
+   "areaId": "annandale",
+   "address": "Markham Street, Annandale, Virginia 22003",
+   "city": "Annandale",
+   "state": "Virginia",
+   "zip": "22003",
+   "lat": 38.832191,
+   "lng": -77.1995625,
+   "website": "https://mikeree112.wixsite.com/mysite",
+   "phone": "+1 703-256-6777",
+   "relevanceReason": "In OSM-mapped neighborhood \"Koreatown\" (no Korean name/tag; lower confidence)",
+   "koreanRelevance": 0.7,
+   "youngAdultProgramming": null,
+   "popularity": null,
+   "footTraffic": null,
+   "provenance": [
+    {
+     "source": "OpenStreetMap (Nominatim)",
+     "sourceUrl": "https://www.openstreetmap.org/node/7737805948",
+     "license": "ODbL 1.0 © OpenStreetMap contributors",
+     "retrievedAt": "2026-12-22T18:10:43.026Z",
+     "status": "recent"
+    }
+   ],
+   "verified": false,
+   "firstSeen": "2026-12-22T18:10:43.026Z",
+   "lastUpdated": "2026-12-22T18:10:43.026Z"
+  },
+  {
+   "id": "osm-n13004186441",
+   "name": "Echo Box",
+   "category": "karaoke",
+   "region": "dc",
+   "areaId": "washington_dc",
+   "address": "1633 Q Street Northwest, Washington, District of Columbia 20009",
+   "city": "Washington",
+   "state": "District of Columbia",
+   "zip": "20009",
+   "lat": 38.9114278,
+   "lng": -77.0383205,
+   "website": "https://www.echoboxus.com/",
+   "cuisine": "korean",
+   "relevanceReason": "OSM cuisine tag: korean",
+   "koreanRelevance": 0.9,
+   "youngAdultProgramming": null,
+   "popularity": null,
+   "footTraffic": null,
+   "provenance": [
+    {
+     "source": "OpenStreetMap (Nominatim)",
+     "sourceUrl": "https://www.openstreetmap.org/node/13004186441",
+     "license": "ODbL 1.0 © OpenStreetMap contributors",
+     "retrievedAt": "2026-12-22T18:10:43.026Z",
+     "status": "recent"
+    }
+   ],
+   "verified": false,
+   "firstSeen": "2026-12-22T18:10:43.026Z",
+   "lastUpdated": "2026-12-22T18:10:43.026Z"
+  },
+  {
+   "id": "osm-n3144618429",
+   "name": "K-Pocha Chicken & Beer",
+   "category": "bar_lounge",
+   "region": "dc",
+   "areaId": "ellicott_city",
+   "address": "8801 Baltimore National Pike, Ellicott City, Maryland 21043",
+   "city": "Ellicott City",
+   "state": "Maryland",
+   "zip": "21043",
+   "lat": 39.277147,
+   "lng": -76.817395,
+   "phone": "+1-410-461-9100",
+   "openingHours": "Su-Mo, We-Th 16:00-00:00; Fr-Sa 16:00-01:00",
+   "cuisine": "chicken;korean",
+   "relevanceReason": "OSM cuisine tag: chicken;korean",
+   "koreanRelevance": 0.9,
+   "youngAdultProgramming": null,
+   "popularity": null,
+   "footTraffic": null,
+   "provenance": [
+    {
+     "source": "OpenStreetMap (Nominatim)",
+     "sourceUrl": "https://www.openstreetmap.org/node/3144618429",
+     "license": "ODbL 1.0 © OpenStreetMap contributors",
+     "retrievedAt": "2026-12-22T18:10:43.026Z",
+     "status": "recent"
+    }
+   ],
+   "verified": false,
+   "firstSeen": "2026-12-22T18:10:43.026Z",
+   "lastUpdated": "2026-12-22T18:10:43.026Z"
+  },
+  {
+   "id": "osm-n12280426641",
+   "name": "Micky’s Soju House",
+   "category": "bar_lounge",
+   "region": "dc",
+   "areaId": "ellicott_city",
+   "address": "8450 Baltimore National Pike, Ellicott City, Maryland 21043",
+   "city": "Ellicott City",
+   "state": "Maryland",
+   "zip": "21043",
+   "lat": 39.2863072,
+   "lng": -76.8064882,
+   "website": "https://www.mickyssojuhouse.com",
+   "phone": "+1-410-449-3932",
+   "relevanceReason": "Name contains \"Soju\"",
+   "koreanRelevance": 0.75,
+   "youngAdultProgramming": null,
+   "popularity": null,
+   "footTraffic": null,
+   "provenance": [
+    {
+     "source": "OpenStreetMap (Nominatim)",
+     "sourceUrl": "https://www.openstreetmap.org/node/12280426641",
+     "license": "ODbL 1.0 © OpenStreetMap contributors",
+     "retrievedAt": "2026-12-22T18:10:43.026Z",
+     "status": "recent"
+    }
+   ],
+   "verified": false,
+   "firstSeen": "2026-12-22T18:10:43.026Z",
+   "lastUpdated": "2026-12-22T18:10:43.026Z"
+  },
+  {
+   "id": "osm-n12597075712",
+   "name": "Jumong Pocha",
+   "category": "bar_lounge",
+   "region": "nj",
+   "areaId": "fort_lee",
+   "address": "Palisade Avenue, Fort Lee, New Jersey 07024",
+   "city": "Fort Lee",
+   "state": "New Jersey",
+   "zip": "07024",
+   "lat": 40.8476084,
+   "lng": -73.9702929,
+   "cuisine": "korean",
+   "relevanceReason": "OSM cuisine tag: korean",
+   "koreanRelevance": 0.9,
+   "youngAdultProgramming": null,
+   "popularity": null,
+   "footTraffic": null,
+   "provenance": [
+    {
+     "source": "OpenStreetMap (Nominatim)",
+     "sourceUrl": "https://www.openstreetmap.org/node/12597075712",
+     "license": "ODbL 1.0 © OpenStreetMap contributors",
+     "retrievedAt": "2026-12-22T18:10:43.026Z",
+     "status": "recent"
+    }
+   ],
+   "verified": false,
+   "firstSeen": "2026-12-22T18:10:43.026Z",
+   "lastUpdated": "2026-12-22T18:10:43.026Z"
+  },
+  {
+   "id": "osm-n5393321622",
+   "name": "Pocha 32",
+   "category": "bar_lounge",
+   "region": "ny",
+   "areaId": "ktown_manhattan",
+   "address": "15 West 32nd Street, New York, New York 10001",
+   "city": "New York",
+   "state": "New York",
+   "zip": "10001",
+   "lat": 40.7477356,
+   "lng": -73.9863789,
+   "phone": "+1 212-279-1876",
+   "openingHours": "Su-Th 17:00-02:00; Fr, Sa 17:00-03:00",
+   "cuisine": "korean",
+   "relevanceReason": "OSM cuisine tag: korean",
+   "koreanRelevance": 0.9,
+   "youngAdultProgramming": null,
+   "popularity": null,
+   "footTraffic": null,
+   "provenance": [
+    {
+     "source": "OpenStreetMap (Nominatim)",
+     "sourceUrl": "https://www.openstreetmap.org/node/5393321622",
+     "license": "ODbL 1.0 © OpenStreetMap contributors",
+     "retrievedAt": "2026-12-22T18:10:43.026Z",
+     "status": "recent"
+    }
+   ],
+   "verified": false,
+   "firstSeen": "2026-12-22T18:10:43.026Z",
+   "lastUpdated": "2026-12-22T18:10:43.026Z"
+  },
+  {
+   "id": "osm-n9644617681",
+   "name": "Itaewon Pocha",
+   "category": "bar_lounge",
+   "region": "ny",
+   "areaId": "ktown_manhattan",
+   "address": "28 West 32nd Street, New York, New York 10001",
+   "city": "New York",
+   "state": "New York",
+   "zip": "10001",
+   "lat": 40.7476554,
+   "lng": -73.9870454,
+   "website": "http://www.itaewongastropub.com",
+   "phone": "+1 212-967-2228",
+   "openingHours": "Tu-Th 17:00-02:00; Fr, Sa 17:00-04:00; Su 14:00-02:00",
+   "cuisine": "korean;gastropub",
+   "relevanceReason": "OSM cuisine tag: korean;gastropub",
+   "koreanRelevance": 0.9,
+   "youngAdultProgramming": null,
+   "popularity": null,
+   "footTraffic": null,
+   "provenance": [
+    {
+     "source": "OpenStreetMap (Nominatim)",
+     "sourceUrl": "https://www.openstreetmap.org/node/9644617681",
+     "license": "ODbL 1.0 © OpenStreetMap contributors",
+     "retrievedAt": "2026-12-22T18:10:43.026Z",
+     "status": "recent"
+    }
+   ],
+   "verified": false,
+   "firstSeen": "2026-12-22T18:10:43.026Z",
+   "lastUpdated": "2026-12-22T18:10:43.026Z"
+  },
+  {
+   "id": "osm-n10694203546",
+   "name": "Soju Haus",
+   "category": "bar_lounge",
+   "region": "ny",
+   "areaId": "ktown_manhattan",
+   "address": "315 5th Avenue, New York, New York 10016",
+   "city": "New York",
+   "state": "New York",
+   "zip": "10016",
+   "lat": 40.7470064,
+   "lng": -73.9853791,
+   "website": "https://www.sojuhaus.com/",
+   "phone": "+1-212-213-2177",
+   "openingHours": "Mo-We 17:00-01:00, Th 17:00-02:00, Fr-Sa 17:00-03:00, Su 17:00-01:00",
+   "cuisine": "korean",
+   "relevanceReason": "OSM cuisine tag: korean",
+   "koreanRelevance": 0.9,
+   "youngAdultProgramming": null,
+   "popularity": null,
+   "footTraffic": null,
+   "provenance": [
+    {
+     "source": "OpenStreetMap (Nominatim)",
+     "sourceUrl": "https://www.openstreetmap.org/node/10694203546",
+     "license": "ODbL 1.0 © OpenStreetMap contributors",
+     "retrievedAt": "2026-12-22T18:10:43.026Z",
+     "status": "recent"
+    }
+   ],
+   "verified": false,
+   "firstSeen": "2026-12-22T18:10:43.026Z",
+   "lastUpdated": "2026-12-22T18:10:43.026Z"
+  },
+  {
+   "id": "osm-n12062511884",
+   "name": "Adam's Chicken & Pocha",
+   "category": "bar_lounge",
+   "region": "ny",
+   "areaId": "murray_hill_queens",
+   "address": "153-02A Northern Boulevard, New York, New York 11354",
+   "city": "New York",
+   "state": "New York",
+   "zip": "11354",
+   "lat": 40.7646863,
+   "lng": -73.8118555,
+   "cuisine": "korean;chicken",
+   "relevanceReason": "OSM cuisine tag: korean;chicken",
+   "koreanRelevance": 0.9,
+   "youngAdultProgramming": null,
+   "popularity": null,
+   "footTraffic": null,
+   "provenance": [
+    {
+     "source": "OpenStreetMap (Nominatim)",
+     "sourceUrl": "https://www.openstreetmap.org/node/12062511884",
+     "license": "ODbL 1.0 © OpenStreetMap contributors",
+     "retrievedAt": "2026-12-22T18:10:43.026Z",
+     "status": "recent"
+    }
+   ],
+   "verified": false,
+   "firstSeen": "2026-12-22T18:10:43.026Z",
+   "lastUpdated": "2026-12-22T18:10:43.026Z"
+  },
+  {
+   "id": "osm-n2882557513",
+   "name": "Happy Karaoke",
+   "category": "karaoke",
+   "region": "ny",
+   "areaId": "murray_hill_queens",
+   "address": "160-30A Northern Boulevard, New York, New York 11358",
+   "city": "New York",
+   "state": "New York",
+   "zip": "11358",
+   "lat": 40.7624049,
+   "lng": -73.8046017,
+   "website": "https://www.happykaraokenyc1.com/",
+   "phone": "+17188866886",
+   "relevanceReason": "In OSM-mapped neighborhood \"Koreatown\" (no Korean name/tag; lower confidence)",
+   "koreanRelevance": 0.7,
+   "youngAdultProgramming": null,
+   "popularity": null,
+   "footTraffic": null,
+   "provenance": [
+    {
+     "source": "OpenStreetMap (Nominatim)",
+     "sourceUrl": "https://www.openstreetmap.org/node/2882557513",
+     "license": "ODbL 1.0 © OpenStreetMap contributors",
+     "retrievedAt": "2026-12-22T18:10:43.026Z",
+     "status": "recent"
+    }
+   ],
+   "verified": false,
+   "firstSeen": "2026-12-22T18:10:43.026Z",
+   "lastUpdated": "2026-12-22T18:10:43.026Z"
+  }
+ ]
+}

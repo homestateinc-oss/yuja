@@ -123,7 +123,7 @@ function toVenue(r: NomResult, retrievedAt: string): Venue | null {
   };
 }
 
-export async function ingestNominatim(opts: { areaIds?: string[]; log?: (s: string) => void; maxPages?: number; tileDeg?: number; skipBrands?: boolean; onProgress?: (venues: Venue[]) => void } = {}) {
+export async function ingestNominatim(opts: { areaIds?: string[]; log?: (s: string) => void; maxPages?: number; tileDeg?: number; skipBrands?: boolean; queries?: string[]; onProgress?: (venues: Venue[]) => void } = {}) {
   const log = opts.log || (() => {});
   const maxPages = opts.maxPages ?? 2;
   const out = new Map<string, Venue>();
@@ -134,7 +134,7 @@ export async function ingestNominatim(opts: { areaIds?: string[]; log?: (s: stri
     // Nominatim returns ≤50 results per query, so large/dense areas are split
     // into tiles of ≤ ~2 km so that Korean places aren't crowded out.
     const tiles = tile(area.bbox, opts.tileDeg ?? 0.02);
-    for (const q of CATEGORY_QUERIES) for (const bbox of tiles) {
+    for (const q of opts.queries || CATEGORY_QUERIES) for (const bbox of tiles) {
       const exclude: number[] = [];
       for (let page = 0; page < maxPages; page++) {
         const results = await search(q, bbox, exclude);

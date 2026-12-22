@@ -4,10 +4,10 @@ import { useMemo, useState } from "react";
 import { VENUE_CATEGORIES } from "@/lib/categories";
 import type { VenueCategory } from "@/lib/types";
 
-// "Busiest right now": venues ranked by EXPECTED activity for a day/time slot.
+// "Usually busiest now": venues ranked by TYPICAL activity for a day/time slot.
 // The weekly pattern is a model estimate (category priors + published hours +
-// listed events + nearby-venue density), blended with the overall activity score
-// (which includes ratings/review counts when a provider key is configured).
+// listed events). The order also blends in the overall activity score (nearby
+// venue density, cultural relevance, ratings when a provider key is configured).
 // It describes places only. Nothing here observes who is inside.
 
 export interface BusyRow {
@@ -32,10 +32,10 @@ const SLOTS = ["Morning", "Lunch", "Afternoon", "Evening", "Night"];
 const SLOT_HOURS = ["6–11 AM", "11 AM–2 PM", "2–5 PM", "5–9 PM", "9 PM–1 AM"];
 
 function level(v: number) {
-  if (v >= 0.9) return { label: "Peak", cls: "text-sky-100 bg-sky-500/30 border-sky-300/60" };
-  if (v >= 0.75) return { label: "Very busy", cls: "text-sky-100 bg-sky-500/20 border-sky-400/50" };
-  if (v >= 0.55) return { label: "Busy", cls: "text-sky-200 bg-sky-500/10 border-sky-500/40" };
-  return { label: "Moderate", cls: "text-slate-300 border-white/15" };
+  if (v >= 0.9) return { label: "Usually peak", cls: "text-sky-100 bg-sky-500/30 border-sky-300/60" };
+  if (v >= 0.75) return { label: "Usually very busy", cls: "text-sky-100 bg-sky-500/20 border-sky-400/50" };
+  if (v >= 0.55) return { label: "Usually busy", cls: "text-sky-200 bg-sky-500/10 border-sky-500/40" };
+  return { label: "Usually moderate", cls: "text-slate-300 border-white/15" };
 }
 
 export function BusiestNow({
@@ -78,14 +78,15 @@ export function BusiestNow({
     <section className="panel p-4 min-w-0">
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
         <h2 className="text-lg font-semibold">
-          Busiest {isNow ? "right now" : "at"} · {DAYS[day]} {SLOTS[slot].toLowerCase()}
+          Usually busiest {isNow ? "now" : "on"} · {DAYS[day]} {SLOTS[slot].toLowerCase()}
         </h2>
-        <span className="chip" title="Model estimate from category, published hours, listed events, nearby venues and ratings. Not a live reading.">
+        <span className="chip" title="Typical pattern for this kind of place, adjusted for published hours and listed events. Not a live reading.">
           <span className="w-1.5 h-1.5 rounded-full bg-violet-400" /> Estimate
         </span>
       </div>
       <p className="text-xs text-slate-400 mb-3">
-        Places most likely at their peak ({SLOT_HOURS[slot]}, Eastern time). Expected activity, not a live count.
+        Places that are typically at their busiest {SLOT_HOURS[slot]} (Eastern time), based on the kind of place, its opening hours
+        and listed events. Not a live count of this specific venue.
       </p>
 
       <div className={`grid gap-2 mb-3 ${regions.length ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2"}`}>

@@ -1,6 +1,7 @@
 import { sameName } from "../dedupe";
 import type { Venue } from "../types";
 import { distanceM, nowIso, sleep } from "../util";
+import { googleHoursToOsm } from "./google-discovery";
 
 // Popularity enrichment: match existing venues against a ratings provider and
 // attach rating / review count (+ phone/hours when missing). Matching requires
@@ -19,7 +20,7 @@ export async function enrichGooglePlaces(venues: Venue[], apiKey: string, limit 
       headers: {
         "Content-Type": "application/json",
         "X-Goog-Api-Key": apiKey,
-        "X-Goog-FieldMask": "places.id,places.displayName,places.location,places.rating,places.userRatingCount,places.nationalPhoneNumber,places.websiteUri,places.googleMapsUri,places.regularOpeningHours.weekdayDescriptions",
+        "X-Goog-FieldMask": "places.id,places.displayName,places.location,places.rating,places.userRatingCount,places.nationalPhoneNumber,places.websiteUri,places.googleMapsUri,places.regularOpeningHours.periods",
       },
       body: JSON.stringify({ textQuery: v.name, locationBias: { circle: { center: { latitude: v.lat, longitude: v.lng }, radius: 200 } }, maxResultCount: 3 }),
     });
@@ -31,7 +32,7 @@ export async function enrichGooglePlaces(venues: Venue[], apiKey: string, limit 
         id: v.id,
         phone: v.phone || m.nationalPhoneNumber,
         website: v.website || m.websiteUri,
-        openingHours: v.openingHours,
+        openingHours: v.openingHours || googleHoursToOsm(m.regularOpeningHours?.periods),
         popularity: { rating: m.rating, reviewCount: m.userRatingCount, provider: "Google Places", retrievedAt },
         provenance: [...v.provenance, { source: "Google Places API", sourceUrl: m.googleMapsUri, retrievedAt, status: "recent" }],
       });

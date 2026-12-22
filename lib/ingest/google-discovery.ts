@@ -16,7 +16,8 @@ const ENDPOINT = "https://places.googleapis.com/v1/places:searchText";
 const FIELDS = [
   "places.id", "places.displayName", "places.formattedAddress", "places.location", "places.types",
   "places.primaryType", "places.businessStatus", "places.rating", "places.userRatingCount",
-  "places.nationalPhoneNumber", "places.websiteUri", "places.googleMapsUri", "nextPageToken",
+  "places.nationalPhoneNumber", "places.websiteUri", "places.googleMapsUri", "places.regularOpeningHours.periods",
+  "nextPageToken",
 ].join(",");
 
 export const DISCOVERY_QUERIES = [
@@ -28,6 +29,7 @@ export const DISCOVERY_QUERIES = [
   "Korean supermarket",
   "Korean karaoke noraebang",
   "Korean pocha bar",
+  "Korean late night restaurant",
   "Korean church",
   "Korean beauty salon",
   "Korean spa",
@@ -56,6 +58,23 @@ interface GPlace {
   id: string; displayName?: { text: string }; formattedAddress?: string; location: { latitude: number; longitude: number };
   types?: string[]; primaryType?: string; businessStatus?: string; rating?: number; userRatingCount?: number;
   nationalPhoneNumber?: string; websiteUri?: string; googleMapsUri?: string;
+  regularOpeningHours?: { periods?: GPeriod[] };
+}
+interface GPeriod { open: { day: number; hour: number; minute: number }; close?: { day: number; hour: number; minute: number } }
+
+/** Google opening-hour periods → OSM opening_hours string (the format the pattern model reads). */
+export function googleHoursToOsm(periods?: GPeriod[]): string | undefined {
+  if (!periods?.length) return undefined;
+  if (periods.length === 1 && !periods[0].close) return "24/7"; // Google's encoding of always open
+  const KEYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]; // Google: 0 = Sunday
+  const hm = (t: { hour: number; minute: number }) => `${String(t.hour).padStart(2, "0")}:${String(t.minute).padStart(2, "0")}`;
+  const byDay = new Map<number, string[]>();
+  for (const p of periods) {
+    if (!p.close) continue;
+    byDay.set(p.open.day, [...(byDay.get(p.open.day) || []), `${hm(p.open)}-${hm(p.close)}`]);
+  }
+  const order = [1, 2, 3, 4, 5, 6, 0]; // Mo..Su
+  return order.map((d) => `${KEYS[d]} ${byDay.get(d)?.join(",") || "off"}`).join("; ");
 }
 
 function toVenue(p: GPlace, retrievedAt: string): Venue | null {
@@ -86,6 +105,7 @@ function toVenue(p: GPlace, retrievedAt: string): Venue | null {
     lat, lng,
     website: p.websiteUri,
     phone: p.nationalPhoneNumber,
+    openingHours: googleHoursToOsm(p.regularOpeningHours?.periods),
     cuisine: typedKorean ? "korean" : undefined,
     relevanceReason: rel.reason,
     koreanRelevance: rel.score,

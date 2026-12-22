@@ -78,6 +78,42 @@ export function parseOpeningHours(oh?: string): boolean[][] | null {
   return matchedAny ? open : null;
 }
 
+/**
+ * Latest closing hour per day (Mon..Sun) from an OSM opening_hours string, on a
+ * 0–30 scale where 24 = midnight and 26 = 2 AM. null when the string isn't in a
+ * form we parse. Used to spot places that publish late-night hours.
+ */
+export function closingHours(oh?: string): (number | null)[] | null {
+  if (!oh) return null;
+  const s = oh.trim();
+  if (s === "24/7") return Array(7).fill(30);
+  const close: (number | null)[] = Array(7).fill(null);
+  let any = false;
+  for (const rule of s.split(";").map((r) => r.trim()).filter(Boolean)) {
+    const m = rule.match(/^((?:[A-Z][a-z](?:-[A-Z][a-z])?,?)+)?\s*((?:\d{1,2}:\d{2}-\d{1,2}:\d{2}\+?,?\s*)+|off|closed)$/);
+    if (!m) return null;
+    const days: number[] = [];
+    if (m[1]) {
+      for (const part of m[1].split(",").filter(Boolean)) {
+        const [a, b] = part.split("-");
+        const ia = DAY_KEYS.indexOf(a), ib = b ? DAY_KEYS.indexOf(b) : ia;
+        if (ia < 0 || ib < 0) return null;
+        for (let i = ia; ; i = (i + 1) % 7) { days.push(i); if (i === ib) break; }
+      }
+    } else for (let i = 0; i < 7; i++) days.push(i);
+    if (/off|closed/.test(m[2])) { days.forEach((d) => (close[d] = null)); continue; }
+    for (const span of m[2].split(",").map((x) => x.trim()).filter(Boolean)) {
+      const [st, en] = span.replace("+", "").split("-");
+      const h1 = +st.split(":")[0] + +st.split(":")[1] / 60;
+      let h2 = +en.split(":")[0] + +en.split(":")[1] / 60;
+      if (h2 <= h1) h2 += 24;
+      days.forEach((d) => { close[d] = Math.max(close[d] ?? 0, h2); });
+      any = true;
+    }
+  }
+  return any ? close : null;
+}
+
 export function slotOf(date: Date): { day: number; slot: number } | null {
   const h = date.getHours();
   const jsDay = date.getDay(); // 0=Sun
@@ -100,6 +136,16 @@ export function venuePattern(v: Venue, nearbyEvents: KEvent[] = []): WeeklyPatte
   if (hours) {
     for (let d = 0; d < 7; d++) for (let s = 0; s < 5; s++) if (!hours[d][s]) prior[d][s] = 0;
     basis.push("published opening hours (OSM)");
+    // Places that publish hours past midnight are night spots on those days.
+    const close = closingHours(v.openingHours);
+    let late = 0;
+    if (close) for (let d = 0; d < 7; d++) {
+      const c = close[d];
+      if (c == null || c < 24) continue;
+      prior[d][4] = Math.max(prior[d][4], c >= 26 ? 0.75 : 0.6);
+      late++;
+    }
+    if (late) basis.push(`open past midnight on ${late} day(s)`);
   }
   const weekAhead = Date.now() + 7 * 864e5;
   let boosted = 0;

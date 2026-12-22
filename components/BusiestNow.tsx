@@ -65,7 +65,7 @@ export function BusiestNow({
     return inRegion
       .filter((r) => jurisdictionMatch(r, juris))
       .map((r) => ({ r, e: r.m[i] ?? 0 }))
-      .filter((x) => x.e > 0.4)
+      .filter((x) => x.e >= 0.3)
       .map((x) => ({ ...x, rank: x.e * 0.6 + (x.r.score / 100) * 0.4 }))
       .sort((a, b) => b.rank - a.rank);
   }, [inRegion, day, slot, juris]);
@@ -76,7 +76,9 @@ export function BusiestNow({
     return [...c.entries()].sort((a, b) => b[1] - a[1]);
   }, [ranked]);
 
-  const shown = (cat === "all" ? ranked : ranked.filter((x) => x.r.category === cat)).slice(0, limit);
+  const [more, setMore] = useState(0);
+  const pool = cat === "all" ? ranked : ranked.filter((x) => x.r.category === cat);
+  const shown = pool.slice(0, limit + more);
 
   return (
     <section className="panel p-4 min-w-0">
@@ -94,27 +96,27 @@ export function BusiestNow({
       </p>
 
       <div className={`grid gap-2 mb-3 ${regions.length ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2"}`}>
-        <select className="input" value={day} onChange={(e) => setDay(+e.target.value)} aria-label="Day">
+        <select className="input" value={day} onChange={(e) => { setDay(+e.target.value); setMore(0); }} aria-label="Day">
           {DAYS.map((d, i) => <option key={d} value={i}>{d}{now && i === now.day ? " (today)" : ""}</option>)}
         </select>
-        <select className="input" value={slot} onChange={(e) => setSlot(+e.target.value)} aria-label="Time">
+        <select className="input" value={slot} onChange={(e) => { setSlot(+e.target.value); setMore(0); }} aria-label="Time">
           {SLOTS.map((s, i) => <option key={s} value={i}>{s}{now && day === now.day && i === now.slot ? " (now)" : ""}</option>)}
         </select>
         {regions.length > 0 && (
-          <select className="input col-span-2 sm:col-span-1" value={region} onChange={(e) => { setRegion(e.target.value); setJuris("all"); }} aria-label="Region">
+          <select className="input col-span-2 sm:col-span-1" value={region} onChange={(e) => { setRegion(e.target.value); setJuris("all"); setMore(0); }} aria-label="Region">
             <option value="all">All regions</option>
             {regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select>
         )}
       </div>
 
-      <JurisdictionTabs rows={inRegion} value={juris} onChange={setJuris} />
+      <JurisdictionTabs rows={inRegion} value={juris} onChange={(v) => { setJuris(v); setMore(0); }} />
       <div role="tablist" aria-label="Filter by category" className="flex gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible pb-2 mb-2 -mx-1 px-1">
-        <button role="tab" aria-selected={cat === "all"} onClick={() => setCat("all")} className={`chip !text-[12px] !py-1 !px-2.5 ${cat === "all" ? "chip-on" : ""}`}>
+        <button role="tab" aria-selected={cat === "all"} onClick={() => { setCat("all"); setMore(0); }} className={`chip !text-[12px] !py-1 !px-2.5 ${cat === "all" ? "chip-on" : ""}`}>
           All <span className="font-mono opacity-70">{ranked.length}</span>
         </button>
         {cats.map(([c, n]) => (
-          <button key={c} role="tab" aria-selected={cat === c} onClick={() => setCat(cat === c ? "all" : c)} className={`chip !text-[12px] !py-1 !px-2.5 ${cat === c ? "chip-on" : ""}`}>
+          <button key={c} role="tab" aria-selected={cat === c} onClick={() => { setCat(cat === c ? "all" : c); setMore(0); }} className={`chip !text-[12px] !py-1 !px-2.5 ${cat === c ? "chip-on" : ""}`}>
             <span aria-hidden>{VENUE_CATEGORIES[c as VenueCategory]?.icon}</span> {VENUE_CATEGORIES[c as VenueCategory]?.label || c} <span className="font-mono opacity-70">{n}</span>
           </button>
         ))}
@@ -158,6 +160,11 @@ export function BusiestNow({
           );
         })}
       </ol>
+      {pool.length > shown.length && (
+        <button onClick={() => setMore((m) => m + 15)} className="btn w-full justify-center mt-3 text-sm">
+          Show more ({pool.length - shown.length} more)
+        </button>
+      )}
     </section>
   );
 }
